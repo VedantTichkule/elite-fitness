@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Analytics &amp; Inventory Console — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Admin <span>Operations Console</span></h1>
+        <p class="page-subtitle">RBAC-protected analytics across Auth (:5001) &amp; Store (:5002), inventory alerts &amp; renewal workflows.</p>
+      </div>
+      <button id="run-renewals-btn" class="btn btn-primary btn-sm">Run Renewal Reminder Job</button>
+    </div>
+
+    <div id="admin-gate" class="card" style="display:none; text-align:center;">
+      <h3>Administrator Access Required</h3>
+      <p class="page-subtitle">Sign in with an account having <code>role = 'admin'</code>.</p>
+      <a href="/login.html?next=/admin.html" class="btn btn-primary" style="margin-top:0.75rem;">Login</a>
+    </div>
+
+    <div id="admin-panel" style="display:none;">
+      <div class="grid grid-4" style="margin-bottom:1.5rem;">
+        <div class="card card-glow"><span class="page-subtitle">Total Users</span><div id="ak-users" style="font-size:1.9rem; font-weight:700; color:var(--accent);">0</div></div>
+        <div class="card"><span class="page-subtitle">Active Memberships</span><div id="ak-mem" style="font-size:1.9rem; font-weight:700;">0</div></div>
+        <div class="card"><span class="page-subtitle">Store Revenue</span><div id="ak-rev" style="font-size:1.9rem; font-weight:700; color:var(--accent);">₹0</div></div>
+        <div class="card"><span class="page-subtitle">Low / Out of Stock</span><div id="ak-low" style="font-size:1.9rem; font-weight:700; color:var(--warning);">0</div></div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:1.5rem; align-items:start;">
+        <div class="card card-glow">
+          <h3>Inventory Alerts &amp; Quick Restock</h3>
+          <div id="alerts-list" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Add New Store Product</h3>
+          <form id="add-product-form">
+            <div class="grid grid-2">
+              <div class="form-group"><label class="form-label">Name</label><input id="ap-name" class="input" required></div>
+              <div class="form-group"><label class="form-label">Category</label>
+                <select id="ap-cat" class="select"><option>Supplements</option><option>Equipment</option><option>Apparel</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Price (₹)</label><input type="number" id="ap-price" class="input" min="1" required></div>
+              <div class="form-group"><label class="form-label">Initial Stock</label><input type="number" id="ap-qty" class="input" min="0" value="15" required></div>
+            </div>
+            <div class="form-group"><label class="form-label">Description</label><input id="ap-desc" class="input"></div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Create Product</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h3>All Store Products (Live Stock Control)</h3>
+        <div class="table-wrap">
+          <table class="ef-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+            <tbody id="admin-products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Orders</h3>
+        <div class="table-wrap">
+          <table class="ef-table">
+            <thead><tr><th>ID</th><th>Email</th><th>Method</th><th>Status</th><th>Total</th><th>Date</th></tr></thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, formatINR, syncSession, showToast } = window.EliteAPI;
+
+    async function loadAdmin() {
+      const sess = await syncSession();
+      if (!sess.loggedIn || sess.user?.role !== 'admin') {
+        document.getElementById('admin-gate').style.display = 'block';
+        return;
+      }
+      document.getElementById('admin-panel').style.display = 'block';
+
+      const [authAnalytics, storeAnalytics, alertsRes, productsRes, ordersRes] = await Promise.all([
+        apiFetch('/admin/analytics'),
+        apiFetch('/admin/store/analytics'),
+        apiFetch('/admin/inventory/alerts'),
+        apiFetch('/store/products?limit=50'),
+        apiFetch('/admin/orders'),
+      ]);
+
+      document.getElementById('ak-users').textContent = authAnalytics.stats.users.totalUsers;
+      document.getElementById('ak-mem').textContent = authAnalytics.stats.memberships.activeMemberships;
+      document.getElementById('ak-rev').textContent = formatINR(storeAnalytics.stats.orders.totalRevenue);
+      const inv = storeAnalytics.stats.inventory;
+      document.getElementById('ak-low').textContent = `${Number(inv.lowStockCount || 0) + Number(inv.outOfStockCount || 0)}`;
+
+      const alerts = alertsRes.alerts || [];
+      document.getElementById('alerts-list').innerHTML = alerts.length
+        ? alerts.map((a) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.6rem; border:1px solid var(--border-subtle); border-radius:8px;">
+              <div>
+                <span class="pill ${a.severity === 'out_of_stock' ? 'pill-danger' : 'pill-warn'}">${escapeHtml(a.severity)}</span>
+                <strong style="margin-left:0.4rem;">${escapeHtml(a.product_name)}</strong>
+                <span class="page-subtitle"> (Qty: ${a.current_quantity})</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="restockProduct(${a.product_id}, 20)">Restock +20</button>
+            </div>
+          `).join('')
+        : '<p class="page-subtitle">All inventory levels are healthy.</p>';
+
+      document.getElementById('admin-products-tbody').innerHTML = (productsRes.products || []).map((p) => `
+        <tr>
+          <td>${p.id}</td>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td>${escapeHtml(p.category)}</td>
+          <td>${formatINR(p.price)}</td>
+          <td><input type="number" id="stk-${p.id}" class="input" value="${p.quantity}" style="width:90px; padding:0.3rem 0.5rem;"></td>
+          <td><button class="btn btn-outline btn-sm" onclick="saveProductStock(${p.id})">Update</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-orders-tbody').innerHTML = (ordersRes.orders || []).map((o) => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${escapeHtml(o.email)}</td>
+          <td>${escapeHtml(o.payment_method || 'manual')}</td>
+          <td><span class="pill">${escapeHtml(o.payment_status)}</span></td>
+          <td>${formatINR(o.total_price)}</td>
+          <td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function restockProduct(id, qty) {
+      await apiFetch(`/admin/products/${id}/stock`, { method: 'PATCH', body: { quantity: qty } });
+      showToast('Inventory updated & alert resolved!');
+      loadAdmin();
+    }
+
+    async function saveProductStock(id) {
+      const qty = Number(document.getElementById(`stk-${id}`).value);
+      await restockProduct(id, qty);
+    }
+
+    document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/admin/products', {
+          method: 'POST',
+          body: {
+            name: document.getElementById('ap-name').value.trim(),
+            category: document.getElementById('ap-cat').value,
+            price: Number(document.getElementById('ap-price').value),
+            quantity: Number(document.getElementById('ap-qty').value),
+            description: document.getElementById('ap-desc').value.trim(),
+          },
+        });
+        showToast('Product created!');
+        e.target.reset();
+        loadAdmin();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('run-renewals-btn').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/admin/renewals/run', { method: 'POST' });
+        showToast(`Checked ${res.checked} expiring memberships; sent ${res.reminded} reminders.`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadAdmin);
+  </script>
+</body>
+</html>

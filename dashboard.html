@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitness Dashboard &amp; Progress Analyst — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="ef-header"></div>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Progress <span>Command Center</span></h1>
+        <p class="page-subtitle">Real-time workout consistency, body measurement analytics, badges &amp; AI weekly reports.</p>
+      </div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button id="gen-weekly-report-btn" class="btn btn-primary btn-sm">Generate AI Weekly Report</button>
+        <a href="/ai-coach.html" class="btn btn-outline btn-sm">Ask AI Coach</a>
+      </div>
+    </div>
+
+    <div id="auth-gate-msg" class="card" style="display:none; text-align:center;">
+      <h3>Sign in to view your personal dashboard</h3>
+      <p class="page-subtitle">Track workouts, measurements, notifications, and AI weekly insights.</p>
+      <a href="/login.html?next=/dashboard.html" class="btn btn-primary" style="margin-top:0.75rem;">Login Now</a>
+    </div>
+
+    <div id="dashboard-content" style="display:none;">
+      <!-- KPI Row -->
+      <div class="grid grid-4" style="margin-bottom:1.5rem;">
+        <div class="card card-glow">
+          <span class="page-subtitle" style="font-size:0.82rem;">7-Day Consistency</span>
+          <div id="kpi-consistency" style="font-size:2rem; font-weight:700; color:var(--accent);">0%</div>
+          <small id="kpi-workouts-7d" class="page-subtitle">0 sessions this week</small>
+        </div>
+        <div class="card">
+          <span class="page-subtitle" style="font-size:0.82rem;">30-Day Volume</span>
+          <div id="kpi-minutes" style="font-size:2rem; font-weight:700;">0 min</div>
+          <small id="kpi-cals" class="page-subtitle">0 kcal est. burned</small>
+        </div>
+        <div class="card">
+          <span class="page-subtitle" style="font-size:0.82rem;">Weight Trend</span>
+          <div id="kpi-weight-delta" style="font-size:2rem; font-weight:700;">—</div>
+          <small class="page-subtitle">Across logged check-ins</small>
+        </div>
+        <div class="card">
+          <span class="page-subtitle" style="font-size:0.82rem;">Active Pass</span>
+          <div id="kpi-membership" style="font-size:1.35rem; font-weight:700; color:var(--accent); margin-top:0.3rem;">Free Tier</div>
+          <small id="kpi-membership-exp" class="page-subtitle"><a href="/memberships.html">Upgrade Plan</a></small>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-2" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <h3>Weight &amp; Waist Progression</h3>
+          <canvas id="weightChart" height="190"></canvas>
+        </div>
+        <div class="card">
+          <h3>Workout Duration History (mins)</h3>
+          <canvas id="workoutChart" height="190"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Adjustments, Badges & Notifications -->
+      <div class="grid grid-3" style="margin-bottom:1.5rem;">
+        <div class="card card-glow">
+          <h3>AI Progress Adjustments</h3>
+          <ul id="ai-adjustments-list" style="padding-left:1.15rem; margin:0; color:var(--text-secondary);"></ul>
+        </div>
+        <div class="card">
+          <h3>Achievement Badges</h3>
+          <div id="badges-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+        <div class="card">
+          <h3>Notifications &amp; Reminders</h3>
+          <div id="notifications-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </div>
+
+      <!-- Loggers & Profile -->
+      <div class="grid grid-3">
+        <!-- Log Workout -->
+        <div class="card">
+          <h3>Log Completed Workout</h3>
+          <form id="log-workout-form">
+            <div class="form-group">
+              <label class="form-label">Workout Title</label>
+              <input type="text" id="wl-title" class="input" placeholder="e.g., Push Day Strength" required>
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Muscle Group</label>
+                <select id="wl-muscle" class="select">
+                  <option value="chest">Chest</option>
+                  <option value="back">Back</option>
+                  <option value="legs">Legs</option>
+                  <option value="shoulders">Shoulders</option>
+                  <option value="biceps">Biceps</option>
+                  <option value="triceps">Triceps</option>
+                  <option value="full_body">Full Body</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Duration (mins)</label>
+                <input type="number" id="wl-duration" class="input" min="5" max="300" value="45" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Perceived Effort (1–10)</label>
+              <input type="number" id="wl-effort" class="input" min="1" max="10" value="7">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Save Workout Log</button>
+          </form>
+        </div>
+
+        <!-- Log Body Metrics -->
+        <div class="card">
+          <h3>Log Body Measurements</h3>
+          <form id="log-progress-form">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Weight (kg)</label>
+                <input type="number" step="0.1" id="pl-weight" class="input" placeholder="72.5" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Waist (cm)</label>
+                <input type="number" step="0.1" id="pl-waist" class="input" placeholder="82.0">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Body Fat (%)</label>
+                <input type="number" step="0.1" id="pl-bf" class="input" placeholder="16.5">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Energy (1–10)</label>
+                <input type="number" id="pl-energy" class="input" min="1" max="10" value="8">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes</label>
+              <input type="text" id="pl-notes" class="input" placeholder="Morning fasted check-in">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Save Measurement</button>
+          </form>
+        </div>
+
+        <!-- Fitness Profile -->
+        <div class="card">
+          <h3>Fitness Profile</h3>
+          <form id="profile-form">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Goal</label>
+                <select id="pf-goal" class="select">
+                  <option value="fat_loss">Fat Loss</option>
+                  <option value="muscle_gain">Muscle Gain</option>
+                  <option value="strength">Strength</option>
+                  <option value="endurance">Endurance</option>
+                  <option value="general_fitness">General Fitness</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Experience</label>
+                <select id="pf-level" class="select">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Weight (kg)</label>
+                <input type="number" step="0.1" id="pf-weight" class="input" value="70">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Height (cm)</label>
+                <input type="number" step="0.1" id="pf-height" class="input" value="175">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" id="pf-age" class="input" value="24">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Days / Week</label>
+                <input type="number" id="pf-days" class="input" min="1" max="7" value="4">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Diet Preference</label>
+              <select id="pf-diet" class="select">
+                <option value="balanced">Balanced</option>
+                <option value="high_protein">High Protein</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="keto">Keto</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Update Profile</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Weekly Reports -->
+      <div class="card" style="margin-top:1.5rem;">
+        <h3>Saved AI Weekly Reports</h3>
+        <div id="weekly-reports-list" class="grid grid-2" style="margin-top:0.75rem;"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, syncSession, showToast } = window.EliteAPI;
+    let weightChartInst = null;
+    let workoutChartInst = null;
+
+    async function loadDashboard() {
+      const sess = await syncSession();
+      if (!sess.loggedIn) {
+        document.getElementById('auth-gate-msg').style.display = 'block';
+        return;
+      }
+      document.getElementById('dashboard-content').style.display = 'block';
+
+      if (sess.profile) {
+        const p = sess.profile;
+        document.getElementById('pf-goal').value = p.fitness_goal || 'general_fitness';
+        document.getElementById('pf-level').value = p.experience_level || 'beginner';
+        if (p.weight_kg) document.getElementById('pf-weight').value = p.weight_kg;
+        if (p.height_cm) document.getElementById('pf-height').value = p.height_cm;
+        if (p.age) document.getElementById('pf-age').value = p.age;
+        if (p.preferred_days_per_week) document.getElementById('pf-days').value = p.preferred_days_per_week;
+        if (p.dietary_preference) document.getElementById('pf-diet').value = p.dietary_preference;
+      }
+
+      if (sess.membership && sess.membership.status === 'active') {
+        document.getElementById('kpi-membership').textContent = sess.membership.plan_name;
+        document.getElementById('kpi-membership-exp').textContent = `Expires ${new Date(sess.membership.end_date).toLocaleDateString('en-IN')}`;
+      }
+
+      const [analysis, notifsRes, reportsRes] = await Promise.all([
+        apiFetch('/ai/progress/analyze'),
+        apiFetch('/notifications'),
+        apiFetch('/ai/reports/weekly'),
+      ]);
+
+      const m = analysis.metrics;
+      document.getElementById('kpi-consistency').textContent = `${m.consistencyScore}%`;
+      document.getElementById('kpi-workouts-7d').textContent = `${m.workoutsLast7Days} of ${m.targetDaysPerWeek} target sessions`;
+      document.getElementById('kpi-minutes').textContent = `${m.totalMinutes30d} min`;
+      document.getElementById('kpi-cals').textContent = `~${m.totalCalories30d} kcal burned (30d)`;
+      document.getElementById('kpi-weight-delta').textContent = m.weightDeltaKg === null ? '—' : `${m.weightDeltaKg > 0 ? '+' : ''}${m.weightDeltaKg} kg`;
+
+      document.getElementById('ai-adjustments-list').innerHTML = (analysis.adjustments || [])
+        .map((a) => `<li style="margin-bottom:0.45rem;">${escapeHtml(a)}</li>`).join('');
+
+      const badgesEl = document.getElementById('badges-list');
+      badgesEl.innerHTML = (analysis.badges || []).length
+        ? analysis.badges.map((b) => `
+            <div style="padding:0.55rem; border:1px solid var(--accent-border); border-radius:8px; background:var(--accent-dim);">
+              <strong style="color:var(--accent);">${escapeHtml(b.name)}</strong>
+              <div class="page-subtitle" style="font-size:0.8rem;">${escapeHtml(b.description)}</div>
+            </div>
+          `).join('')
+        : '<p class="page-subtitle">Log your first workout or measurement to unlock badges!</p>';
+
+      const notifs = notifsRes.notifications || [];
+      document.getElementById('notifications-list').innerHTML = notifs.length
+        ? notifs.slice(0, 5).map((n) => `
+            <div style="padding:0.55rem; border:1px solid var(--border-subtle); border-radius:8px;">
+              <strong style="font-size:0.88rem;">${escapeHtml(n.title)}</strong>
+              <div class="page-subtitle" style="font-size:0.8rem;">${escapeHtml(n.message)}</div>
+            </div>
+          `).join('')
+        : '<p class="page-subtitle">No alerts at the moment.</p>';
+
+      renderCharts(analysis.charts);
+      renderReports(reportsRes.reports || []);
+    }
+
+    function renderCharts(charts) {
+      const wCtx = document.getElementById('weightChart').getContext('2d');
+      if (weightChartInst) weightChartInst.destroy();
+      const ws = charts.weightSeries || [];
+      weightChartInst = new Chart(wCtx, {
+        type: 'line',
+        data: {
+          labels: ws.length ? ws.map((p) => p.date) : ['No check-ins'],
+          datasets: [{
+            label: 'Weight (kg)',
+            data: ws.length ? ws.map((p) => p.weightKg) : [0],
+            borderColor: '#45ffcc',
+            backgroundColor: 'rgba(69,255,204,0.16)',
+            tension: 0.35,
+            fill: true,
+          }],
+        },
+        options: { plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } },
+      });
+
+      const fCtx = document.getElementById('workoutChart').getContext('2d');
+      if (workoutChartInst) workoutChartInst.destroy();
+      const wf = charts.workoutFrequency || [];
+      workoutChartInst = new Chart(fCtx, {
+        type: 'bar',
+        data: {
+          labels: wf.length ? wf.map((p) => p.date) : ['No sessions'],
+          datasets: [{
+            label: 'Minutes',
+            data: wf.length ? wf.map((p) => p.minutes) : [0],
+            backgroundColor: '#45ffcc',
+            borderRadius: 6,
+          }],
+        },
+        options: { plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } },
+      });
+    }
+
+    function renderReports(reports) {
+      const el = document.getElementById('weekly-reports-list');
+      el.innerHTML = reports.length
+        ? reports.map((r) => `
+            <div class="card" style="padding:1rem;">
+              <div style="display:flex; justify-content:space-between;">
+                <strong style="color:var(--accent);">Week of ${escapeHtml(String(r.week_start).slice(0, 10))}</strong>
+                <span class="pill">${r.consistency_score}% consistency</span>
+              </div>
+              <p class="page-subtitle" style="margin:0.5rem 0;">${escapeHtml(r.summary_text)}</p>
+            </div>
+          `).join('')
+        : '<p class="page-subtitle">Click "Generate AI Weekly Report" above to create your first report.</p>';
+    }
+
+    document.getElementById('log-workout-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/workouts/logs', {
+          method: 'POST',
+          body: {
+            workout_title: document.getElementById('wl-title').value.trim(),
+            muscle_group: document.getElementById('wl-muscle').value,
+            duration_mins: Number(document.getElementById('wl-duration').value),
+            perceived_effort: Number(document.getElementById('wl-effort').value),
+          },
+        });
+        showToast('Workout logged!');
+        e.target.reset();
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('log-progress-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/progress/logs', {
+          method: 'POST',
+          body: {
+            weight_kg: Number(document.getElementById('pl-weight').value),
+            waist_cm: document.getElementById('pl-waist').value ? Number(document.getElementById('pl-waist').value) : undefined,
+            body_fat_pct: document.getElementById('pl-bf').value ? Number(document.getElementById('pl-bf').value) : undefined,
+            energy_level: Number(document.getElementById('pl-energy').value),
+            notes: document.getElementById('pl-notes').value.trim() || undefined,
+          },
+        });
+        showToast('Progress measurement saved!');
+        e.target.reset();
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/profile', {
+          method: 'PUT',
+          body: {
+            fitness_goal: document.getElementById('pf-goal').value,
+            experience_level: document.getElementById('pf-level').value,
+            weight_kg: Number(document.getElementById('pf-weight').value),
+            height_cm: Number(document.getElementById('pf-height').value),
+            age: Number(document.getElementById('pf-age').value),
+            preferred_days_per_week: Number(document.getElementById('pf-days').value),
+            dietary_preference: document.getElementById('pf-diet').value,
+          },
+        });
+        showToast('Profile updated!');
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('gen-weekly-report-btn').addEventListener('click', async () => {
+      try {
+        await apiFetch('/ai/reports/weekly', { method: 'POST' });
+        showToast('Weekly AI Report generated!');
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

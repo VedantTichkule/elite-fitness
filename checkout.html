@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Gateway &amp; Checkout — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Secure <span>Payment Gateway</span></h1>
+        <p class="page-subtitle">Idempotent intent creation, server-computed totals, HMAC/Stripe verification &amp; atomic stock locking.</p>
+      </div>
+      <a href="/store.html" class="btn btn-outline btn-sm">Back to Store</a>
+    </div>
+
+    <div id="checkout-auth-gate" class="card" style="display:none; text-align:center;">
+      <h3>Please Login to Complete Checkout</h3>
+      <p class="page-subtitle">Authentication is required before creating a payment intent or placing an order.</p>
+      <a href="/login.html?next=/checkout.html" class="btn btn-primary" style="margin-top:0.75rem;">Login Now</a>
+    </div>
+
+    <div id="checkout-grid" class="grid grid-2">
+      <!-- Left: Delivery & Gateway Method -->
+      <div class="card card-glow">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="margin:0;">1. Billing &amp; Payment Method</h3>
+          <span id="gateway-mode-pill" class="pill">Checking Gateway...</span>
+        </div>
+
+        <div id="checkout-alert" style="margin-bottom:1rem;"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="co-email">Customer Email</label>
+          <input type="email" id="co-email" class="input" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="co-address">Delivery Address</label>
+          <textarea id="co-address" class="textarea" rows="3" placeholder="House/Flat, Street, City, PIN" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select Payment Method</label>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm gw-tab" data-gw="sandbox_upi">UPI / VPA</button>
+            <button type="button" class="btn btn-outline btn-sm gw-tab" data-gw="sandbox_qr">Scan QR</button>
+            <button type="button" class="btn btn-outline btn-sm gw-tab" data-gw="sandbox_card">Card (Test)</button>
+            <button type="button" id="stripe-tab-btn" class="btn btn-outline btn-sm gw-tab" data-gw="stripe" style="display:none;">Stripe Live/Test</button>
+          </div>
+        </div>
+
+        <div id="gw-upi-box" class="card" style="padding:1rem; margin-bottom:1rem;">
+          <label class="form-label" for="co-upi">UPI ID (VPA)</label>
+          <input type="text" id="co-upi" class="input" placeholder="name@okaxis" value="member@okaxis">
+        </div>
+
+        <div id="gw-qr-box" class="card" style="padding:1rem; margin-bottom:1rem; display:none; text-align:center;">
+          <img src="/stock/QR.jpg" alt="EliteFitness Payment QR" style="width:180px; border-radius:10px; border:2px solid var(--accent);">
+          <p class="page-subtitle" style="font-size:0.84rem; margin-top:0.5rem;">Scan with any UPI app, then click Confirm Payment below.</p>
+        </div>
+
+        <div id="gw-card-box" class="card" style="padding:1rem; margin-bottom:1rem; display:none;">
+          <div class="form-group">
+            <label class="form-label" for="co-card-last4">Card Last 4 Digits (Sandbox Verification)</label>
+            <input type="text" id="co-card-last4" class="input" maxlength="4" value="4242" placeholder="4242">
+          </div>
+        </div>
+
+        <div id="gw-stripe-box" class="card" style="padding:1rem; margin-bottom:1rem; display:none;">
+          <div id="stripe-payment-element"></div>
+          <p class="page-subtitle" style="font-size:0.82rem;">Powered by Stripe PaymentIntents.</p>
+        </div>
+
+        <button id="pay-now-btn" class="btn btn-primary" style="width:100%;">Authorize &amp; Pay Securely</button>
+      </div>
+
+      <!-- Right: Order Summary & Transaction Trace -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <h3>2. Order Summary</h3>
+          <div id="co-summary-items"></div>
+          <div style="border-top:1px solid var(--border-subtle); padding-top:0.75rem; margin-top:0.75rem; display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700;">
+            <span>Authoritative Server Total</span>
+            <span id="co-total" style="color:var(--accent);">₹0.00</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-bottom:0.5rem;">Gateway Execution Pipeline</h4>
+          <ol id="gw-steps-log" class="page-subtitle" style="padding-left:1.25rem; margin:0; font-size:0.88rem;">
+            <li>Awaiting checkout submission...</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div id="receipt-panel" class="card card-glow" style="display:none; max-width:680px; margin:2rem auto;"></div>
+  </main>
+
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, formatINR, getCart, saveCart, getCachedUser, showToast } = window.EliteAPI;
+    let selectedGateway = 'sandbox_upi';
+    let idempotencyKey = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    function setActiveTab(gw) {
+      selectedGateway = gw;
+      document.querySelectorAll('.gw-tab').forEach((b) => {
+        b.className = b.getAttribute('data-gw') === gw ? 'btn btn-primary btn-sm gw-tab' : 'btn btn-outline btn-sm gw-tab';
+      });
+      document.getElementById('gw-upi-box').style.display = gw === 'sandbox_upi' ? 'block' : 'none';
+      document.getElementById('gw-qr-box').style.display = gw === 'sandbox_qr' ? 'block' : 'none';
+      document.getElementById('gw-card-box').style.display = gw === 'sandbox_card' ? 'block' : 'none';
+      document.getElementById('gw-stripe-box').style.display = gw === 'stripe' ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.gw-tab').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-gw')));
+    });
+
+    function renderSummary() {
+      const cart = getCart();
+      const el = document.getElementById('co-summary-items');
+      const totalEl = document.getElementById('co-total');
+      if (!cart.length) {
+        el.innerHTML = '<p class="page-subtitle">Your cart is empty. <a href="/store.html">Add items from the store</a>.</p>';
+        totalEl.textContent = formatINR(0);
+        document.getElementById('pay-now-btn').disabled = true;
+        return;
+      }
+      let total = 0;
+      el.innerHTML = cart.map((i) => {
+        const sub = Number(i.price) * Number(i.quantity);
+        total += sub;
+        return `<div style="display:flex; justify-content:space-between; padding:0.45rem 0; border-bottom:1px solid var(--border-subtle);">
+          <span>${escapeHtml(i.product_name)} × ${i.quantity}</span>
+          <strong>${formatINR(sub)}</strong>
+        </div>`;
+      }).join('');
+      totalEl.textContent = formatINR(total);
+    }
+
+    async function loadGatewayConfig() {
+      try {
+        const cfg = await apiFetch('/payments/config');
+        const pill = document.getElementById('gateway-mode-pill');
+        if (cfg.stripeEnabled) {
+          pill.textContent = 'Stripe + Signed Sandbox Ready';
+          document.getElementById('stripe-tab-btn').style.display = 'inline-flex';
+        } else {
+          pill.textContent = 'Signed Sandbox Gateway Active';
+        }
+      } catch {
+        document.getElementById('gateway-mode-pill').textContent = 'Store Service Offline';
+      }
+    }
+
+    document.getElementById('pay-now-btn').addEventListener('click', async () => {
+      const cart = getCart();
+      const email = document.getElementById('co-email').value.trim();
+      const address = document.getElementById('co-address').value.trim();
+      const alertBox = document.getElementById('checkout-alert');
+      const steps = document.getElementById('gw-steps-log');
+      const btn = document.getElementById('pay-now-btn');
+
+      alertBox.innerHTML = '';
+      if (!cart.length) return showToast('Cart is empty', true);
+      if (!email || !address) {
+        alertBox.innerHTML = '<div class="pill pill-danger">Please enter email and delivery address.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Processing Transaction...';
+      steps.innerHTML = '<li>Creating idempotent PaymentIntent &amp; locking server pricing...</li>';
+
+      try {
+        const intentRes = await apiFetch('/payments/create-intent', {
+          method: 'POST',
+          body: {
+            email,
+            address,
+            items: cart.map((c) => ({
+              ...(c.product_id ? { product_id: Number(c.product_id) } : {}),
+              product_name: c.product_name,
+              quantity: Number(c.quantity || 1),
+            })),
+            gateway: selectedGateway,
+            idempotencyKey,
+          },
+        });
+        const intent = intentRes.data;
+        steps.innerHTML += `<li>Intent <code>${escapeHtml(intent.paymentIntentId)}</code> created for <strong>${formatINR(intent.amount)}</strong> (${escapeHtml(intent.gateway)}).</li>`;
+        steps.innerHTML += '<li>Verifying HMAC signature &amp; atomically decrementing MySQL inventory...</li>';
+
+        const paymentProof = selectedGateway === 'sandbox_upi'
+          ? { upiId: document.getElementById('co-upi').value.trim() }
+          : selectedGateway === 'sandbox_card'
+          ? { cardLast4: document.getElementById('co-card-last4').value.trim() }
+          : { qrConfirmed: true };
+
+        const confirmRes = await apiFetch('/payments/confirm', {
+          method: 'POST',
+          body: {
+            paymentIntentId: intent.paymentIntentId,
+            clientSecret: intent.clientSecret,
+            paymentProof,
+          },
+        });
+
+        const { order, transaction } = confirmRes.data;
+        steps.innerHTML += '<li><strong>Confirmed!</strong> Transaction recorded &amp; stock updated.</li>';
+
+        saveCart([]);
+        document.getElementById('checkout-grid').style.display = 'none';
+        const receipt = document.getElementById('receipt-panel');
+        receipt.style.display = 'block';
+        receipt.innerHTML = `
+          <span class="pill">Payment Succeeded</span>
+          <h2 style="margin:0.65rem 0 0.25rem;">Order #${order.id} Confirmed</h2>
+          <p class="page-subtitle">Transaction ID: <code>${escapeHtml(transaction.gateway_intent_id)}</code> · Gateway: <strong>${escapeHtml(transaction.gateway)}</strong></p>
+          <div style="margin:1rem 0; border-top:1px solid var(--border-subtle); padding-top:0.85rem;">
+            ${(order.items || []).map((it) => `
+              <div style="display:flex; justify-content:space-between; padding:0.35rem 0;">
+                <span>${escapeHtml(it.product_name)} × ${it.quantity}</span>
+                <strong>${formatINR(it.price * it.quantity)}</strong>
+              </div>
+            `).join('')}
+            <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700; margin-top:0.75rem; border-top:1px solid var(--border-subtle); padding-top:0.65rem;">
+              <span>Total Paid</span>
+              <span style="color:var(--accent);">${formatINR(order.total_price)}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a href="/orders.html" class="btn btn-primary">View Order History</a>
+            <a href="/store.html" class="btn btn-outline">Continue Shopping</a>
+          </div>
+        `;
+      } catch (err) {
+        alertBox.innerHTML = `<div class="pill pill-danger">${escapeHtml(err.message)}</div>`;
+        steps.innerHTML += `<li style="color:var(--danger);">Failed: ${escapeHtml(err.message)}</li>`;
+        btn.disabled = false;
+        btn.textContent = 'Authorize & Pay Securely';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const sess = await window.EliteAPI.syncSession();
+      if (!sess.loggedIn) {
+        document.getElementById('checkout-grid').style.display = 'none';
+        document.getElementById('checkout-auth-gate').style.display = 'block';
+        return;
+      }
+      const user = sess.user || getCachedUser();
+      if (user?.email) document.getElementById('co-email').value = user.email;
+      renderSummary();
+      loadGatewayConfig();
+    });
+  </script>
+</body>
+</html>

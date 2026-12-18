@@ -1,0 +1,35 @@
+{
+  "name": "elitefitness-ecosystem",
+  "version": "2.0.0",
+  "description": "EliteFitness AI-Powered Intelligent Fitness & E-Commerce Microservices Ecosystem",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n GATEWAY,AUTH,STORE,AI -c cyan,green,yellow,magenta \"node services/gateway/src/server.js\" \"node services/auth-service/src/server.js\" \"node services/store-service/src/server.js\" \"node services/ai-fitness-service/src/server.js\"",
+    "start": "npm run dev",
+    "start:gateway": "node services/gateway/src/server.js",
+    "start:auth": "node services/auth-service/src/server.js",
+    "start:store": "node services/store-service/src/server.js",
+    "start:ai": "node services/ai-fitness-service/src/server.js",
+    "backup": "node database/backup.js",
+    "migrate": "node database/migrate.js",
+    "seed": "node database/seed.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "http-proxy-middleware": "^3.0.3",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.14.0",
+    "stripe": "^17.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

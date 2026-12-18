@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Documentation &amp; Service Health — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Microservices <span>API Docs &amp; Health</span></h1>
+        <p class="page-subtitle">Live cluster status and OpenAPI 3.0 endpoint catalog behind API Gateway (:5000).</p>
+      </div>
+      <a href="/api/openapi.json" target="_blank" class="btn btn-outline btn-sm">Raw OpenAPI JSON</a>
+    </div>
+
+    <div class="card card-glow" style="margin-bottom:1.5rem;">
+      <h3>Live Cluster Health</h3>
+      <div id="cluster-health" class="grid grid-4" style="margin-top:0.75rem;">
+        <p class="page-subtitle">Checking services...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>REST Endpoints</h3>
+      <div class="table-wrap">
+        <table class="ef-table">
+          <thead><tr><th>Method</th><th>Path</th><th>Service</th><th>Summary</th></tr></thead>
+          <tbody id="openapi-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml } = window.EliteAPI;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const health = await apiFetch('/health');
+        document.getElementById('cluster-health').innerHTML = `
+          <div class="card" style="padding:0.9rem;"><strong>api-gateway</strong><div><span class="pill">healthy (:5000)</span></div></div>
+          ${(health.services || []).map((s) => `
+            <div class="card" style="padding:0.9rem;">
+              <strong>${escapeHtml(s.service)}</strong>
+              <div><span class="pill ${s.ok ? '' : 'pill-danger'}">${escapeHtml(s.status)}</span></div>
+              <small class="page-subtitle">${escapeHtml(s.database || '')}</small>
+            </div>
+          `).join('')}
+        `;
+      } catch (err) {
+        document.getElementById('cluster-health').innerHTML = `<p class="page-subtitle">${escapeHtml(err.message)}</p>`;
+      }
+
+      try {
+        const spec = await apiFetch('/api/openapi.json');
+        const rows = [];
+        for (const [path, methods] of Object.entries(spec.paths || {})) {
+          for (const [method, info] of Object.entries(methods)) {
+            rows.push(`
+              <tr>
+                <td><span class="pill">${escapeHtml(method.toUpperCase())}</span></td>
+                <td><code>${escapeHtml(path)}</code></td>
+                <td>${escapeHtml((info.tags || []).join(', '))}</td>
+                <td>${escapeHtml(info.summary || '')}</td>
+              </tr>
+            `);
+          }
+        }
+        document.getElementById('openapi-tbody').innerHTML = rows.join('');
+      } catch (err) {
+        document.getElementById('openapi-tbody').innerHTML = `<tr><td colspan="4">${escapeHtml(err.message)}</td></tr>`;
+      }
+    });
+  </script>
+</body>
+</html>

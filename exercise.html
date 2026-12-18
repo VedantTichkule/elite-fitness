@@ -1,240 +1,116 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gym Exercises</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(45deg, #001f3f, #003366);
-            color: #fff;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            height: 100vh;
-            overflow: auto;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 250px;
-            background: rgba(0, 0, 0, 0.9);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 5px 0 15px rgba(255, 255, 255, 0.2);
-            height: 100vh;
-            position: fixed;
-        }
-
-        .sidebar-title {
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: #00e5ff;
-        }
-
-        .exercise-group {
-            background: rgba(0, 0, 0, 0.7);
-            padding: 15px;
-            margin: 10px 0;
-            text-align: center;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.3s;
-            color: #00e5ff;
-            font-size: 20px;
-            text-decoration: none;
-        }
-
-        .exercise-group:hover {
-            background: #00e5ff;
-            color: black;
-        }
-
-        /* Right Section */
-        .right-section {
-            margin-left: 270px;
-            padding: 20px;
-            width: calc(100% -270px);
-        }
-
-        .exercise-category {
-            margin-bottom: 30px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
-
-        .exercise-category h2 {
-            text-align: center;
-            color: #ff80ff;
-            margin-bottom: 20px;
-        }
-
-        .exercise-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-        }
-
-        .exercise {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            width: 45%;
-            position: relative;
-        }
-
-        .exercise h3 {
-            margin-bottom: 10px;
-            color: #00e5ff;
-        }
-
-        .exercise video {
-            width: 100%;
-            border-radius: 10px;
-            margin-top: 10px;
-        }
-
-        .exercise p {
-            margin-top: 10px;
-            font-size: 18px;
-            color: #ff80ff;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise Video Library — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
- <!--Sidebar--> 
-<div class="sidebar">
-    <div class="sidebar-title">GYM EXERCISES</div>
-    <a href="#chest" class="exercise-group">Chest</a>
-    <a href="#biceps" class="exercise-group">Biceps</a>
-    <a href="#back" class="exercise-group">Back</a>
-    <a href="#triceps" class="exercise-group">Triceps</a>
-    <a href="#legs" class="exercise-group">Legs</a>
-    <a href="#shoulders" class="exercise-group">Shoulders</a>
-</div>
-
-<!-- Right Section--> 
-<div class="right-section">
-
-    <!-- ✅ Chest Section -->
-    <div id="chest" class="exercise-category">
-        <h2>Chest Exercises</h2>
-        <div class="exercise-container">
-            <div class="exercise">
-                <h3>Push Ups</h3>
-                
-                <video controls>
-                    <source src="./stock/pushups.mov" type="video/mp4">
-                </video>
-            </div>
-            
-            <div class="exercise">
-                <h3>Bench Press</h3>
-                
-                <video controls>
-                    <source src="./stock/Benchpress2.mp4" type="video/mp4">
-                </video>
-            </div>
-        </div>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Exercise <span>Video Library</span></h1>
+        <p class="page-subtitle">Filter by muscle group, equipment, or difficulty—sourced from EliteFitness AI DB (:5003).</p>
+      </div>
+      <a href="/workouts.html" class="btn btn-primary btn-sm">Generate AI Workout Plan</a>
     </div>
 
-    <!-- ✅ Biceps Section -->
-    <div id="biceps" class="exercise-category">
-        <h2>Biceps Exercises</h2>
-        <div class="exercise-container">
-            <div class="exercise">
-                <h3>Barbell Curl</h3>
-                
-                <video controls>
-                    <source src="./stock/Barbell curl.mov" type="video/mp4">
-                </video>
-            </div>
-
-            <div class="exercise">
-                <h3>Hammer Curl</h3>
-                
-                <video controls>
-                    <source src="./stock/hammer curl2.mp4" type="video/mp4">
-                </video>
-            </div>
-        </div>
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="grid grid-4">
+        <input type="text" id="ex-search" class="input" placeholder="Search exercise...">
+        <select id="ex-muscle" class="select">
+          <option value="all">All Muscle Groups</option>
+          <option value="chest">Chest</option>
+          <option value="back">Back</option>
+          <option value="biceps">Biceps</option>
+          <option value="triceps">Triceps</option>
+          <option value="legs">Legs</option>
+          <option value="shoulders">Shoulders</option>
+          <option value="core">Core</option>
+        </select>
+        <select id="ex-equip" class="select">
+          <option value="all">All Equipment</option>
+          <option value="bodyweight">Bodyweight</option>
+          <option value="dumbbell">Dumbbell</option>
+          <option value="barbell">Barbell</option>
+          <option value="machine">Machine</option>
+          <option value="resistance_band">Resistance Band</option>
+        </select>
+        <select id="ex-diff" class="select">
+          <option value="all">All Levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
     </div>
 
-    <!-- ✅ Back Section -->
-    <div id="back" class="exercise-category">
-        <h2>Back Exercises</h2>
-        <div class="exercise-container">
-            <div class="exercise">
-                <h3>Deadlift</h3>
-                
-                <video controls>
-                    <source src="./stock/dead lift.mp4" type="video/mp4">
-                </video>
-            </div>
-
-            <div class="exercise">
-                <h3>Pull Ups</h3>
-                
-                <video controls>
-                    <source src="./stock/pull ups.mov" type="video/mp4">
-                </video>
-            </div>
-        </div>
+    <div id="exercises-grid" class="grid grid-3">
+      <div class="card"><p class="page-subtitle">Loading exercises...</p></div>
     </div>
+  </main>
+  <div id="ef-footer"></div>
 
-    <!-- ✅ Triceps Section -->
-    <div id="triceps" class="exercise-category">
-        <h2>Triceps Exercises</h2>
-        <div class="exercise-container">
-            <div class="exercise">
-                <h3>Tricep Dips</h3>
-                
-                <video controls>
-                    <source src="./stock/tricpes dips.mp4" type="video/mp4">
-                </video>
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml } = window.EliteAPI;
+
+    async function loadExercises() {
+      const params = new URLSearchParams({
+        muscle: document.getElementById('ex-muscle').value,
+        equipment: document.getElementById('ex-equip').value,
+        difficulty: document.getElementById('ex-diff').value,
+      });
+      const s = document.getElementById('ex-search').value.trim();
+      if (s) params.set('search', s);
+
+      const grid = document.getElementById('exercises-grid');
+      try {
+        const res = await apiFetch(`/exercises?${params.toString()}`);
+        const list = res.exercises || [];
+        if (!list.length) {
+          grid.innerHTML = '<div class="card" style="grid-column:1/-1;"><p class="page-subtitle">No exercises match those filters.</p></div>';
+          return;
+        }
+        grid.innerHTML = list.map((e) => `
+          <div class="card card-interactive">
+            <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+              <span class="pill">${escapeHtml(e.muscle_group)}</span>
+              <span class="pill pill-muted">${escapeHtml(e.equipment)} · ${escapeHtml(e.difficulty)}</span>
             </div>
-        </div>
-    </div>
-
-    <!-- ✅ Legs Section -->
-    <div id="legs" class="exercise-category">
-        <h2>Legs Exercises</h2>
-        <div class="exercise-container">
-            <div class="exercise">
-                <h3>Leg press</h3>
-                
-                <video controls>
-                    <source src="./stock/leg press.mp4" type="video/mp4">
-                </video>
+            <h3 style="margin-bottom:0.4rem;">${escapeHtml(e.name)}</h3>
+            <p class="page-subtitle" style="font-size:0.86rem; margin-bottom:0.75rem;">${escapeHtml(e.instructions)}</p>
+            <div style="font-size:0.84rem; color:var(--accent); margin-bottom:0.65rem;">
+              Suggested: ${e.default_sets} sets × ${escapeHtml(e.default_reps)} · Rest ${e.default_rest_sec}s
             </div>
-        </div>
-    </div>
+            ${e.video_url && /\.(mp4|mov)$/i.test(e.video_url) ? `
+              <video controls style="width:100%; border-radius:8px; max-height:200px; background:#000;">
+                <source src="${escapeHtml(e.video_url)}" type="video/mp4">
+              </video>
+            ` : e.video_url ? `
+              <img src="${escapeHtml(e.video_url)}" alt="${escapeHtml(e.name)}" style="width:100%; border-radius:8px; max-height:180px; object-fit:cover;">
+            ` : ''}
+          </div>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="card"><p class="page-subtitle">${escapeHtml(err.message)}</p></div>`;
+      }
+    }
 
-    <!-- ✅ Shoulders Section -->
-    <div id="shoulders" class="exercise-category">
-        <h2>Shoulder Exercises</h2>
-        <div class="exercise-container">
-            <div class="exercise">
-                <h3>Shoulder Press</h3>
-                
-                <video controls>
-                    <source src="./stock/shoulder press.mov" type="video/mp4">
-                </video>
-            </div>
-        </div>
-    </div>
+    ['ex-search', 'ex-muscle', 'ex-equip', 'ex-diff'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', loadExercises);
+      document.getElementById(id).addEventListener('change', loadExercises);
+    });
 
-</div>
-
+    document.addEventListener('DOMContentLoaded', () => {
+      const m = new URLSearchParams(window.location.search).get('muscle');
+      if (m) document.getElementById('ex-muscle').value = m;
+      loadExercises();
+    });
+  </script>
 </body>
 </html>

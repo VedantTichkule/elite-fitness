@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Nutrition Assistant — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>AI Nutrition <span>Assistant</span></h1>
+        <p class="page-subtitle">Built directly on the Mifflin-St Jeor equation with goal-calibrated macros &amp; editable meal plans.</p>
+      </div>
+    </div>
+
+    <div class="disclaimer-box" style="margin-bottom:1.25rem;">
+      <strong>Wellness Disclaimer:</strong> Calorie, macro, and meal recommendations are general wellness guidance calculated using the Mifflin-St Jeor equation—not medical advice.
+    </div>
+
+    <div class="grid grid-2" style="align-items:start;">
+      <div class="card card-glow">
+        <h3>Calorie &amp; Meal Plan Generator</h3>
+        <form id="nutrition-form">
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label">Age</label>
+              <input type="number" id="nu-age" class="input" min="12" max="100" value="24" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select id="nu-gender" class="select">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Weight (kg)</label>
+              <input type="number" step="0.1" id="nu-weight" class="input" min="25" max="300" value="70" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" step="0.1" id="nu-height" class="input" min="100" max="250" value="175" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Activity Level</label>
+              <select id="nu-activity" class="select">
+                <option value="1.2">Sedentary</option>
+                <option value="1.375">Lightly active</option>
+                <option value="1.55" selected>Moderately active</option>
+                <option value="1.725">Very active</option>
+                <option value="1.9">Extra active</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fitness Goal</label>
+              <select id="nu-goal" class="select">
+                <option value="fat_loss">Fat Loss (-400 kcal)</option>
+                <option value="muscle_gain">Muscle Gain (+300 kcal)</option>
+                <option value="strength">Strength (+200 kcal)</option>
+                <option value="endurance">Endurance (+150 kcal)</option>
+                <option value="general_fitness" selected>Maintenance</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dietary Preference</label>
+            <select id="nu-diet" class="select">
+              <option value="balanced">Balanced</option>
+              <option value="high_protein">High Protein</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="keto">Keto</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+            <button type="button" id="nu-calc-only" class="btn btn-outline">Quick Calculate</button>
+            <button type="submit" id="nu-gen-btn" class="btn btn-primary" style="flex:1;">Generate &amp; Save Full Meal Plan</button>
+          </div>
+        </form>
+        <div id="nu-quick-result" style="margin-top:1rem;"></div>
+      </div>
+
+      <div id="nutrition-plans-list" style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card"><p class="page-subtitle">Sign in to save &amp; customize meal plans, or use Quick Calculate as a guest.</p></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Meal Modal -->
+  <div id="editMealModal" class="ef-modal-backdrop">
+    <div class="ef-modal">
+      <button id="closeMealModal" class="ef-modal-close">&times;</button>
+      <h3>Modify Meal</h3>
+      <form id="edit-meal-form">
+        <input type="hidden" id="em-id">
+        <div class="form-group">
+          <label class="form-label">Meal Name</label>
+          <input type="text" id="em-name" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ingredients / Notes</label>
+          <textarea id="em-notes" class="textarea" rows="2"></textarea>
+        </div>
+        <div class="grid grid-4">
+          <div class="form-group"><label class="form-label">Calories</label><input type="number" id="em-cal" class="input" required></div>
+          <div class="form-group"><label class="form-label">Protein (g)</label><input type="number" id="em-p" class="input" required></div>
+          <div class="form-group"><label class="form-label">Carbs (g)</label><input type="number" id="em-c" class="input" required></div>
+          <div class="form-group"><label class="form-label">Fat (g)</label><input type="number" id="em-f" class="input" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Meal Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, syncSession, showToast } = window.EliteAPI;
+
+    function getFormPayload() {
+      return {
+        age: Number(document.getElementById('nu-age').value),
+        gender: document.getElementById('nu-gender').value,
+        weightKg: Number(document.getElementById('nu-weight').value),
+        heightCm: Number(document.getElementById('nu-height').value),
+        activityLevel: Number(document.getElementById('nu-activity').value),
+        goal: document.getElementById('nu-goal').value,
+        dietaryPreference: document.getElementById('nu-diet').value,
+      };
+    }
+
+    document.getElementById('nu-calc-only').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/nutrition/calculate', { method: 'POST', body: getFormPayload() });
+        const m = res.macros;
+        document.getElementById('nu-quick-result').innerHTML = `
+          <div class="card" style="padding:1rem; border-color:var(--accent-border);">
+            <div><strong>BMR:</strong> ${m.bmr} kcal · <strong>TDEE:</strong> ${m.tdee} kcal</div>
+            <div style="margin-top:0.35rem;"><strong>Target:</strong> <span style="color:var(--accent); font-weight:700;">${m.targetCalories} kcal/day</span></div>
+            <div class="page-subtitle" style="margin-top:0.3rem;">Protein: <strong>${m.proteinG}g</strong> · Carbs: <strong>${m.carbsG}g</strong> · Fat: <strong>${m.fatG}g</strong></div>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function loadSavedPlans() {
+      const el = document.getElementById('nutrition-plans-list');
+      try {
+        const res = await apiFetch('/nutrition/plans');
+        const plans = res.plans || [];
+        if (!plans.length) {
+          el.innerHTML = '<div class="card"><p class="page-subtitle">No saved meal plans yet. Click "Generate & Save Full Meal Plan" to create one!</p></div>';
+          return;
+        }
+        el.innerHTML = plans.map((p) => `
+          <div class="card card-glow">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+              <h3 style="margin:0;">${escapeHtml(p.title)}</h3>
+              <span class="pill">${escapeHtml(p.generation_mode)}</span>
+            </div>
+            <div class="page-subtitle" style="margin:0.45rem 0 0.85rem;">
+              Target: <strong style="color:var(--accent);">${p.target_calories} kcal</strong> (BMR ${p.bmr} / TDEE ${p.tdee}) · P ${p.protein_g}g · C ${p.carbs_g}g · F ${p.fat_g}g
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.65rem;">
+              ${(p.meals || []).map((m) => `
+                <div style="padding:0.7rem; border:1px solid var(--border-subtle); border-radius:10px; display:flex; justify-content:space-between; gap:0.75rem; align-items:flex-start;">
+                  <div>
+                    <span class="pill pill-muted">${escapeHtml(m.meal_slot.toUpperCase())}</span>
+                    <strong style="margin-left:0.4rem;">${escapeHtml(m.meal_name)}</strong>
+                    <div class="page-subtitle" style="font-size:0.83rem; margin-top:0.25rem;">${escapeHtml(m.ingredients_notes || '')}</div>
+                    <div style="font-size:0.82rem; color:var(--accent); margin-top:0.25rem;">${m.calories} kcal · P ${m.protein_g}g · C ${m.carbs_g}g · F ${m.fat_g}g</div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick='openEditMeal(${JSON.stringify(m)})'>Edit</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        if (err.status !== 401) {
+          el.innerHTML = `<div class="card"><p class="page-subtitle">${escapeHtml(err.message)}</p></div>`;
+        }
+      }
+    }
+
+    function openEditMeal(meal) {
+      document.getElementById('em-id').value = meal.id;
+      document.getElementById('em-name').value = meal.meal_name;
+      document.getElementById('em-notes').value = meal.ingredients_notes || '';
+      document.getElementById('em-cal').value = meal.calories;
+      document.getElementById('em-p').value = meal.protein_g;
+      document.getElementById('em-c').value = meal.carbs_g;
+      document.getElementById('em-f').value = meal.fat_g;
+      document.getElementById('editMealModal').classList.add('open');
+    }
+
+    document.getElementById('closeMealModal').addEventListener('click', () => {
+      document.getElementById('editMealModal').classList.remove('open');
+    });
+
+    document.getElementById('edit-meal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('em-id').value;
+      try {
+        await apiFetch(`/nutrition/meals/${id}`, {
+          method: 'PATCH',
+          body: {
+            meal_name: document.getElementById('em-name').value.trim(),
+            ingredients_notes: document.getElementById('em-notes').value.trim(),
+            calories: Number(document.getElementById('em-cal').value),
+            protein_g: Number(document.getElementById('em-p').value),
+            carbs_g: Number(document.getElementById('em-c').value),
+            fat_g: Number(document.getElementById('em-f').value),
+          },
+        });
+        document.getElementById('editMealModal').classList.remove('open');
+        showToast('Meal updated!');
+        loadSavedPlans();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('nutrition-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('nu-gen-btn');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      try {
+        await apiFetch('/ai/nutrition/generate', { method: 'POST', body: getFormPayload() });
+        showToast('Personalized meal plan saved!');
+        loadSavedPlans();
+      } catch (err) {
+        if (err.status === 401) {
+          showToast('Please login to save meal plans (or use Quick Calculate).', true);
+        } else {
+          showToast(err.message, true);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate & Save Full Meal Plan';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const sess = await syncSession();
+      if (sess.loggedIn && sess.profile) {
+        const p = sess.profile;
+        if (p.age) document.getElementById('nu-age').value = p.age;
+        if (p.gender) document.getElementById('nu-gender').value = p.gender;
+        if (p.weight_kg) document.getElementById('nu-weight').value = p.weight_kg;
+        if (p.height_cm) document.getElementById('nu-height').value = p.height_cm;
+        if (p.activity_level) document.getElementById('nu-activity').value = String(Number(p.activity_level));
+        if (p.fitness_goal) document.getElementById('nu-goal').value = p.fitness_goal;
+        if (p.dietary_preference) document.getElementById('nu-diet').value = p.dietary_preference;
+      }
+      if (sess.loggedIn) loadSavedPlans();
+    });
+  </script>
+</body>
+</html>

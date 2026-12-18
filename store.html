@@ -3,705 +3,359 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gym Store</title>
+  <title>Intelligent Store — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
   <style>
-    /* General Reset */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    .store-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
     }
-    body {
-      font-family: 'Arial', sans-serif;
-      background-color: #f5f5f5;
-      color: #333;
-    }
-
-    /* Header */
-    header {
-      background-color: #333;
-      color: white;
-      padding: 20px 0;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    }
-
-    header h1 {
-      font-size: 36px;
-    }
-
-    /* Main Container */
-    .container {
+    .product-card {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: space-between;
-      padding: 20px;
+      gap: 0.75rem;
     }
-
-    /* Product List */
-    .product-list {
-      width: 65%;
-      padding: 20px;
-      background-color: #fff;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-      margin-right: 20px;
+    .product-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem;
     }
-
-    .product-category {
-      margin-bottom: 30px;
-      border-bottom: 2px solid #eee;
-      padding-bottom: 10px;
-    }
-
-    .product-category h2 {
-      font-size: 24px;
-      margin-bottom: 10px;
-      color: #333;
-    }
-
-    .product {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 20px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #ddd;
-      transition: all 0.3s ease-in-out;
-    }
-
-    .product:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-    }
-
-    .product img {
-      width: 100px;
-      height: 100px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-
-    .product-info {
-      flex-grow: 1;
-      padding-left: 20px;
-    }
-
-    .product-name {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 5px;
-    }
-
-    .product-price {
-      color: #27ae60;
-      font-size: 16px;
-      margin-bottom: 10px;
-    }
-
-    .product button {
-      background-color: #27ae60;
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      font-size: 14px;
-      cursor: pointer;
-      border-radius: 4px;
-      transition: background-color 0.3s ease;
-    }
-
-    .product button:hover {
-      background-color: #2ecc71;
-    }
-
-    .product button:disabled {
-      background-color: #ccc;
-      cursor: not-allowed;
-    }
-
-    .out-of-stock {
-      color: #e74c3c;
-      font-weight: bold;
-      margin-top: 5px;
-    }
-
-    .stock-status {
-      font-size: 14px;
-      margin-bottom: 5px;
-    }
-
-    .in-stock {
-      color: #27ae60;
-    }
-
-    .low-stock {
-      color: #f39c12;
-    }
-
-    /* Cart */
-    .cart {
-      width: 30%;
-      background-color: #fff;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-      padding: 20px;
+    .cart-sidebar {
       position: sticky;
-      top: 20px;
+      top: 84px;
     }
-
-    .cart h2 {
-      margin-bottom: 20px;
-      color: #333;
-      font-size: 24px;
+    @media (max-width: 960px) {
+      .store-layout { grid-template-columns: 1fr; }
+      .cart-sidebar { position: static; }
     }
-
-    .cart ul {
-      list-style: none;
-      padding: 0;
-      margin-bottom: 20px;
-      max-height: 400px;
-      overflow-y: auto;
-    }
-
-    .cart li {
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .cart li:last-child {
-      border-bottom: none;
-    }
-
-    .cart-total {
-      font-weight: bold;
-      margin: 20px 0;
-      font-size: 18px;
-      text-align: right;
-      color: #2c3e50;
-    }
-
-    .cart-empty {
-      color: #7f8c8d;
-      text-align: center;
-      padding: 20px;
-      font-style: italic;
-    }
-
-    .cart button {
-      background-color: #27ae60;
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      font-size: 14px;
-      cursor: pointer;
-      border-radius: 4px;
-      width: 100%;
-      transition: background-color 0.3s ease;
-    }
-
-    .cart button:hover {
-      background-color: #2ecc71;
-    }
-
-    .cart button.remove {
-      background-color: #e74c3c;
-      padding: 5px 10px;
-      width: auto;
-    }
-
-    .cart button.remove:hover {
-      background-color: #c0392b;
-    }
-
-    footer {
-      background-color: #333;
-      color: white;
-      padding: 15px;
-      text-align: center;
-      position: fixed;
-      width: 100%;
-      bottom: 0;
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
-      .container {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .product-list, .cart {
-        width: 100%;
-        margin-bottom: 20px;
-      }
-    }
-
   </style>
 </head>
 <body>
+  <div id="ef-header"></div>
 
-  <header>
-    <h1>Gym Store</h1>
-  </header>
-
-  <div class="container">
-    <div class="product-list">
-      <!-- Protein Category -->
-      <div class="product-category">
-        <h2>Gym Supplements & Minerals</h2>
-
-        <!-- Whey Protein -->
-        <div class="product">
-          <img src="./stock/whey protein.png" alt="Whey Protein">
-          <div class="product-info">
-            <p class="product-name">Whey Protein</p>
-            <p class="product-price">₹3,500.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Whey Protein', 3500)">Add to Cart</button>
-        </div>
-
-        <!-- Whey Protein Chocolate -->
-        <div class="product">
-          <img src="./stock/whey choclate.png" alt="Whey Protein (Chocolate)">
-          <div class="product-info">
-            <p class="product-name">Whey Protein (Chocolate)</p>
-            <p class="product-price">₹3,800.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Whey Protein (Chocolate)', 3800)">Add to Cart</button>
-        </div>
-
-        <!-- Creatine -->
-        <div class="product">
-          <img src="./stock/cretaine.png" alt="Creatine">
-          <div class="product-info">
-            <p class="product-name">Creatine</p>
-            <p class="product-price">₹2,000.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Creatine', 2000)">Add to Cart</button>
-        </div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Intelligent <span>Fitness Store</span></h1>
+        <p class="page-subtitle">Live MySQL inventory, AI goal-based recommendations, and transactional checkout.</p>
       </div>
+      <a href="/orders.html" class="btn btn-outline btn-sm">My Orders</a>
+    </div>
 
-      <!-- Gym Gear Category -->
-      <div class="product-category">
-        <h2>Gym Equipment</h2>
-
-        <!-- Dumbbells -->
-        <div class="product">
-          <img src="./stock/dumbbels.png" alt="Dumbbells">
-          <div class="product-info">
-            <p class="product-name">Dumbbells</p>
-            <p class="product-price">₹4,000.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Dumbbells', 4000)">Add to Cart</button>
+    <!-- AI Recommendations Panel -->
+    <section class="card card-glow" style="margin-bottom: 1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <div>
+          <span class="pill">AI Store Intelligence</span>
+          <h3 style="margin:0.4rem 0 0;">Recommended For Your Goal</h3>
         </div>
-
-        <!-- Resistance Bands -->
-        <div class="product">
-          <img src="./stock/resistance band.png" alt="Resistance Bands">
-          <div class="product-info">
-            <p class="product-name">Resistance Bands</p>
-            <p class="product-price">₹1,500.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Resistance Bands', 1500)">Add to Cart</button>
-        </div>
+        <span id="ai-rec-goal" class="page-subtitle" style="font-size:0.85rem;"></span>
       </div>
+      <div id="ai-recommendations-grid" class="grid grid-4">
+        <p class="page-subtitle">Loading personalized picks...</p>
+      </div>
+    </section>
 
-      <!-- Apparel Category -->
-      <div class="product-category">
-        <h2>Apparel</h2>
-
-        <!-- Gym Shirt -->
-        <div class="product">
-          <img src="./stock/gym tshirt.png" alt="Gym Shirt">
-          <div class="product-info">
-            <p class="product-name">Gym Shirt</p>
-            <p class="product-price">₹800.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Gym Shirt', 800)">Add to Cart</button>
-        </div>
-
-        <!-- Track Pants -->
-        <div class="product">
-          <img src="./stock/track pant.png" alt="Track Pants">
-          <div class="product-info">
-            <p class="product-name">Track Pants</p>
-            <p class="product-price">₹1,200.00</p>
-            <p class="stock-status in-stock">In Stock</p>
-          </div>
-          <button onclick="addToCart('Track Pants', 1200)">Add to Cart</button>
-        </div>
+    <!-- Search & Filters -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div class="grid grid-4">
+        <input type="text" id="store-search" class="input" placeholder="Search products, tags...">
+        <select id="store-category" class="select">
+          <option value="all">All Categories</option>
+          <option value="Supplements">Supplements</option>
+          <option value="Equipment">Equipment</option>
+          <option value="Apparel">Apparel</option>
+        </select>
+        <select id="store-sort" class="select">
+          <option value="id_asc">Featured</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name_asc">Name: A-Z</option>
+        </select>
+        <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.9rem;">
+          <input type="checkbox" id="store-instock"> In-stock only
+        </label>
       </div>
     </div>
-  <!--
-    <div class="cart">
-      <h2>Your Cart</h2>
-      <ul id="cart-items">
-         Cart items will appear here 
-      </ul>
-      <p class="cart-total">Total: ₹0.00</p>
-      <p class="cart-empty" id="empty-cart" style="display: none;">Your cart is empty.</p>
-    </div>
-  </div> -->
-  <div class="cart" id="cart-section">
-    <h2>Your Cart</h2>
-    <ul id="cart-items">
-        <!-- Cart items will appear here -->
-    </ul>
-    <p class="cart-total">Total: ₹0.00</p>
-    <p class="cart-empty" id="empty-cart" style="display: none;">Your cart is empty.</p>
-    <a href="./index.html"  onclick="openCartOnLoad()"><button>Go to Cart</button></a>
 
-    
+    <div class="store-layout">
+      <div>
+        <div id="products-grid" class="grid grid-3">
+          <div class="card"><p class="page-subtitle">Loading products...</p></div>
+        </div>
+      </div>
+
+      <!-- Sticky Cart -->
+      <aside class="card card-glow cart-sidebar">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+          <h3 style="margin:0;">Your Cart</h3>
+          <button id="clear-cart-btn" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <div id="cart-items-list"></div>
+        <div style="border-top:1px solid var(--border-subtle); padding-top:0.85rem; margin-top:0.85rem;">
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem; margin-bottom:0.85rem;">
+            <span>Total</span>
+            <span id="cart-total-val" style="color:var(--accent);">₹0.00</span>
+          </div>
+          <a href="/checkout.html" id="proceed-checkout-btn" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Product Detail & Related Products Modal -->
+  <div id="productModal" class="ef-modal-backdrop">
+    <div class="ef-modal">
+      <button id="closeProductModal" class="ef-modal-close">&times;</button>
+      <div id="productModalBody"></div>
+    </div>
   </div>
-</div>
 
-  <footer>
-    <p>&copy; 2025 Gym Store. All rights reserved.</p>
-  </footer>
+  <div id="ef-footer"></div>
 
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
   <script>
-    // Add this at the start of your script section
-    let userEmail = null;
-    let products = [];
-    let cart = [];
+    const { apiFetch, escapeHtml, formatINR, getCart, saveCart, getCachedUser, syncSession, showToast } = window.EliteAPI;
+    let currentProducts = [];
 
-    // Fetch products from backend
-    async function fetchProducts() {
-      try {
-        console.log('Fetching products...');
-        const response = await fetch('http://localhost:5000/products');
-        console.log('Response status:', response.status);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        console.log('Fetched products:', data);
-        
-        if (!Array.isArray(data) || data.length === 0) {
-          console.error('No products found in response');
-          return;
-        }
+    function renderCart() {
+      const cart = getCart();
+      const list = document.getElementById('cart-items-list');
+      const totalEl = document.getElementById('cart-total-val');
+      const checkoutBtn = document.getElementById('proceed-checkout-btn');
 
-        products = data;
-        displayProducts();
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        // Display error message on the page
-        const supplementsContainer = document.querySelector('.product-category:nth-child(1)');
-        if (supplementsContainer) {
-          supplementsContainer.innerHTML = `
-            <h2>Gym Supplements & Minerals</h2>
-            <p style="color: red; padding: 20px;">
-              Error loading products. Please make sure the server is running and try refreshing the page.
-              Error details: ${error.message}
-            </p>
-          `;
-        }
-      }
-    }
-
-    // Display products with stock status
-    function displayProducts() {
-      console.log('Displaying products:', products);
-      
-      const supplementsContainer = document.querySelector('.product-category:nth-child(1)');
-      const equipmentContainer = document.querySelector('.product-category:nth-child(2)');
-      const apparelContainer = document.querySelector('.product-category:nth-child(3)');
-
-      if (!supplementsContainer || !equipmentContainer || !apparelContainer) {
-        console.error('Could not find product containers');
+      if (!cart.length) {
+        list.innerHTML = '<p class="page-subtitle">Your cart is empty.</p>';
+        totalEl.textContent = formatINR(0);
+        checkoutBtn.style.opacity = '0.5';
+        checkoutBtn.style.pointerEvents = 'none';
         return;
       }
 
-      supplementsContainer.innerHTML = '<h2>Gym Supplements & Minerals</h2>';
-      equipmentContainer.innerHTML = '<h2>Gym Equipment</h2>';
-      apparelContainer.innerHTML = '<h2>Apparel</h2>';
-
-      let supplementsCount = 0;
-      let equipmentCount = 0;
-      let apparelCount = 0;
-
-      products.forEach(product => {
-        console.log('Processing product:', product);
-        // Use quantity for stock checks
-        const stock = parseInt(product.quantity) || 0;
-        const stockStatus = stock > 5 ? 'In Stock' : stock > 0 ? 'Low Stock' : 'Out of Stock';
-        const stockClass = stock > 5 ? 'in-stock' : stock > 0 ? 'low-stock' : 'out-of-stock';
-        
-        // Convert price to number and format it
-        const price = parseFloat(product.price);
-        const formattedPrice = isNaN(price) ? '0.00' : price.toFixed(2);
-        
-        const productHtml = `
-          <div class="product">
-            <img src="${product.image_url || `./stock/${product.name.toLowerCase().replace(/\s+/g, ' ')}.png`}" alt="${product.name}">
-            <div class="product-info">
-              <p class="product-name">${product.name}</p>
-              <p class="product-price">₹${formattedPrice}</p>
-              <p class="stock-status ${stockClass}">${stockStatus}</p>
-            </div>
-            <button onclick="addToCart('${product.name}', ${price})" 
-                    ${stock <= 0 ? 'disabled' : ''}>
-              ${stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
-            </button>
-          </div>
-        `;
-
-        if (product.category === 'Supplements') {
-          supplementsContainer.insertAdjacentHTML('beforeend', productHtml);
-          supplementsCount++;
-        } else if (product.category === 'Equipment') {
-          equipmentContainer.insertAdjacentHTML('beforeend', productHtml);
-          equipmentCount++;
-        } else if (product.category === 'Apparel') {
-          apparelContainer.insertAdjacentHTML('beforeend', productHtml);
-          apparelCount++;
-        }
-      });
-
-      console.log(`Products displayed - Supplements: ${supplementsCount}, Equipment: ${equipmentCount}, Apparel: ${apparelCount}`);
-    }
-
-    // Update addToCart to use quantity instead of stock
-    async function addToCart(productName, price) {
-      const product = products.find(p => p.name === productName);
-      console.log('Adding product:', product);
-      
-      if (!product) {
-        console.error('Product not found:', productName);
-        alert('Sorry, product not found!');
-        return;
-      }
-
-      const quantity = parseInt(product.quantity) || 0;
-      if (quantity <= 0) {
-        alert('Sorry, this product is out of stock!');
-        return;
-      }
-
-      // Ensure price is a number
-      const productPrice = parseFloat(price);
-      if (isNaN(productPrice)) {
-        console.error('Invalid price:', price);
-        alert('Invalid product price');
-        return;
-      }
-
-      const existingItem = cart.find(item => item.product_name === productName);
-      
-      if (existingItem) {
-        if (existingItem.quantity >= quantity) {
-          alert('Sorry, no more stock available for this product!');
-          return;
-        }
-        existingItem.quantity++;
-      } else {
-        cart.push({
-          product_name: productName,
-          price: productPrice,
-          quantity: 1
-        });
-      }
-
-      updateCartDisplay();
-      
-      // Save cart to localStorage
-      localStorage.setItem('cart', JSON.stringify(cart));
-    }
-
-    // Update cart display
-    function updateCartDisplay() {
-      const cartList = document.querySelector('.cart ul');
-      const cartTotal = document.querySelector('.cart-total');
-      
-      if (!cart || cart.length === 0) {
-        cartList.innerHTML = '<li class="cart-empty">Your cart is empty</li>';
-        cartTotal.textContent = 'Total: ₹0.00';
-        return;
-      }
+      checkoutBtn.style.opacity = '1';
+      checkoutBtn.style.pointerEvents = 'auto';
 
       let total = 0;
-      cartList.innerHTML = cart.map(item => {
-        const itemTotal = item.price * item.quantity;
-        total += itemTotal;
+      list.innerHTML = cart.map((item) => {
+        const sub = Number(item.price) * Number(item.quantity);
+        total += sub;
         return `
-          <li style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 5px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border-subtle);">
             <div>
-              ${item.product_name} x ${item.quantity} - ₹${itemTotal.toFixed(2)}
+              <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(item.product_name)}</div>
+              <div class="page-subtitle" style="font-size:0.8rem;">${formatINR(item.price)} × ${item.quantity}</div>
             </div>
-            <button onclick="removeFromCart('${item.product_name}')" 
-                    style="background-color: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
-              Remove
-            </button>
-          </li>
+            <div style="display:flex; align-items:center; gap:0.35rem;">
+              <button class="btn btn-ghost btn-sm" onclick="changeQty('${escapeHtml(item.product_name)}', -1)">-</button>
+              <button class="btn btn-ghost btn-sm" onclick="changeQty('${escapeHtml(item.product_name)}', 1)">+</button>
+            </div>
+          </div>
         `;
       }).join('');
-
-      cartTotal.textContent = `Total: ₹${total.toFixed(2)}`;
-
-      // Update Go to Cart button visibility
-      const goToCartBtn = document.querySelector('.cart button');
-      if (goToCartBtn) {
-        goToCartBtn.style.display = cart.length > 0 ? 'block' : 'none';
-    }
+      totalEl.textContent = formatINR(total);
     }
 
-    // Remove from cart
-    function removeFromCart(productName) {
-      const index = cart.findIndex(item => item.product_name === productName);
-      if (index !== -1) {
-        if (cart[index].quantity > 1) {
-          cart[index].quantity--;
-        } else {
-      cart.splice(index, 1);
-        }
-        // Save cart to localStorage
-        localStorage.setItem('cart', JSON.stringify(cart));
-        updateCartDisplay();
-    }
-    }
-
-    // Function to check login status when page loads
-    async function checkLoginStatus() {
-        try {
-            const response = await fetch('http://localhost:5001/current-user', {
-                credentials: 'include'
-            });
-            const data = await response.json();
-            
-            if (data.loggedIn && data.user.email) {
-                userEmail = data.user.email;
-                console.log('Currently logged in as:', userEmail);
-            }
-        } catch (error) {
-            console.error('Error checking login status:', error);
-        }
-    }
-
-    // Function to handle payment confirmation
-    async function confirmPayment() {
-        try {
-            const sessionResponse = await fetch('http://localhost:5001/check-session', {
-                credentials: 'include'
-            });
-            const sessionData = await sessionResponse.json();
-
-            if (!sessionData.loggedIn) {
-                alert('Session expired. Please login again.');
-                return;
-            }
-
-            const cartItems = getCartItems();
-            const totalAmount = calculateTotal();
-
-            console.log('Processing order for:', sessionData.user.email);
-
-            const response = await fetch('http://localhost:5001/confirm-payment', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    amount: totalAmount,
-                    items: cartItems
-                })
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                alert('Order placed successfully!');
-                clearCart();
-                showSuccessMessage();
-            } else {
-                alert('Order failed: ' + data.message);
-            }
-        } catch (error) {
-            console.error('Order error:', error);
-            alert('An error occurred while placing the order. Please try again.');
-        }
-    }
-
-    // Initialize when page loads
-    document.addEventListener('DOMContentLoaded', () => {
-        checkLoginStatus();
-        fetchProducts();
-        initializeCart();
-    });
-
-    // Helper function to get cart items
-    function getCartItems() {
-      const cart = JSON.parse(localStorage.getItem("cart")) || [];
-      return cart.map(item => ({
-        name: item.name,
-        price: item.price
-      }));
-    }
-
-    // Helper function to calculate total
-    function calculateTotal() {
-      const cart = JSON.parse(localStorage.getItem("cart")) || [];
-      return cart.reduce((total, item) => total + item.price, 0);
-    }
-
-    // Helper function to clear cart
-    function clearCart() {
-      localStorage.removeItem("cart");
-      updateCartDisplay();
-    }
-
-    // Helper function to show success message
-    function showSuccessMessage() {
-      const cartSection = document.getElementById("cart-section");
-      cartSection.innerHTML = `
-        <h2>Payment Successful!</h2>
-        <p style="color: #27ae60; text-align: center; margin: 20px 0;">
-          Your order has been confirmed. Thank you for shopping with us!
-        </p>
-        <button onclick="window.location.reload()" style="
-          background-color: #27ae60;
-          color: white;
-          border: none;
-          padding: 12px 20px;
-          font-size: 14px;
-          cursor: pointer;
-          border-radius: 4px;
-          display: block;
-          margin: 20px auto;
-        ">Continue Shopping</button>
-      `;
-    }
-
-    function openCartOnLoad() {
-      localStorage.setItem("openCart", "true");
-    }
-
-    // Initialize cart from localStorage if available
-    function initializeCart() {
-      const savedCart = localStorage.getItem('cart');
-      if (savedCart) {
-        try {
-          cart = JSON.parse(savedCart);
-        } catch (e) {
-          console.error('Error parsing saved cart:', e);
-          cart = [];
+    async function addToCart(productId) {
+      const cached = getCachedUser();
+      if (!cached) {
+        const sess = await syncSession();
+        if (!sess.loggedIn) {
+          showToast('Please log in to add products to your cart.', true);
+          setTimeout(() => { window.location.href = '/login.html?next=/store.html'; }, 700);
+          return;
         }
       }
-      updateCartDisplay();
+      const p = currentProducts.find((item) => item.id === productId);
+      if (!p) return;
+      if (p.quantity <= 0) {
+        showToast('This item is currently out of stock.', true);
+        return;
+      }
+      const cart = getCart();
+      const existing = cart.find((c) => c.product_name === p.name);
+      if (existing) {
+        if (existing.quantity >= p.quantity) {
+          showToast(`Only ${p.quantity} units available in stock.`, true);
+          return;
+        }
+        existing.quantity += 1;
+        existing.product_id = p.id;
+      } else {
+        cart.push({
+          product_id: p.id,
+          product_name: p.name,
+          price: Number(p.price),
+          quantity: 1,
+        });
+      }
+      saveCart(cart);
+      renderCart();
+      showToast(`Added ${p.name} to cart`);
     }
+
+    function changeQty(name, delta) {
+      let cart = getCart();
+      const idx = cart.findIndex((c) => c.product_name === name);
+      if (idx === -1) return;
+      const p = currentProducts.find((item) => item.name === name);
+      const nextQty = cart[idx].quantity + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (p && nextQty > p.quantity) {
+        showToast(`Max available stock is ${p.quantity}`, true);
+        return;
+      } else {
+        cart[idx].quantity = nextQty;
+      }
+      saveCart(cart);
+      renderCart();
+    }
+
+    async function loadProducts() {
+      const search = document.getElementById('store-search').value.trim();
+      const category = document.getElementById('store-category').value;
+      const sort = document.getElementById('store-sort').value;
+      const inStock = document.getElementById('store-instock').checked;
+      const grid = document.getElementById('products-grid');
+
+      const params = new URLSearchParams({ category, sort });
+      if (search) params.set('search', search);
+      if (inStock) params.set('inStock', 'true');
+
+      try {
+        const res = await apiFetch(`/store/products?${params.toString()}`);
+        currentProducts = res.products || [];
+        if (!currentProducts.length) {
+          grid.innerHTML = '<div class="card" style="grid-column:1/-1;"><p class="page-subtitle">No products matched your filters.</p></div>';
+          return;
+        }
+        grid.innerHTML = currentProducts.map((p) => {
+          const pillClass = p.quantity <= 0 ? 'pill-danger' : p.quantity <= p.low_stock_threshold ? 'pill-warn' : '';
+          return `
+            <div class="card product-card card-interactive">
+              <div>
+                <img class="product-thumb" src="${escapeHtml(p.image_url || './stock/dumbbels.png')}" alt="${escapeHtml(p.name)}">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.65rem;">
+                  <span class="pill pill-muted">${escapeHtml(p.category || 'General')}</span>
+                  <span class="pill ${pillClass}">${escapeHtml(p.stockStatus)} (${p.quantity})</span>
+                </div>
+                <h3 style="margin:0.55rem 0 0.25rem; font-size:1.08rem;">${escapeHtml(p.name)}</h3>
+                <p class="page-subtitle" style="font-size:0.84rem; margin-bottom:0.6rem;">${escapeHtml(p.description || '')}</p>
+              </div>
+              <div>
+                <div style="font-size:1.2rem; font-weight:700; color:var(--accent); margin-bottom:0.65rem;">${formatINR(p.price)}</div>
+                <div style="display:flex; gap:0.5rem;">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addToCart(${p.id})" ${p.quantity <= 0 ? 'disabled' : ''}>
+                    ${p.quantity <= 0 ? 'Out of Stock' : 'Add to Cart'}
+                  </button>
+                  <button class="btn btn-outline btn-sm" onclick="openProductDetails(${p.id})">Details</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="card"><p class="page-subtitle">Failed to load products: ${escapeHtml(err.message)}</p></div>`;
+      }
+    }
+
+    async function loadRecommendations() {
+      const search = document.getElementById('store-search').value.trim();
+      const grid = document.getElementById('ai-recommendations-grid');
+      try {
+        const res = await apiFetch(`/ai/recommendations/products?q=${encodeURIComponent(search)}`);
+        document.getElementById('ai-rec-goal').textContent = `Goal context: ${(res.goalContext || 'general_fitness').replace('_', ' ')}`;
+        const recs = res.recommendations || [];
+        if (!recs.length) {
+          grid.innerHTML = '<p class="page-subtitle">No in-stock recommendations available.</p>';
+          return;
+        }
+        grid.innerHTML = recs.map((r) => `
+          <div class="card" style="padding:1rem; border-color:var(--accent-border);">
+            <div style="font-weight:700; color:var(--accent);">${escapeHtml(r.name)}</div>
+            <div style="font-size:0.95rem; font-weight:600; margin:0.2rem 0;">${formatINR(r.price)} · <span class="page-subtitle">${r.quantity} left</span></div>
+            <p class="page-subtitle" style="font-size:0.8rem; margin:0.4rem 0 0.7rem;">${escapeHtml(r.recommendationReason)}</p>
+            <button class="btn btn-outline btn-sm" style="width:100%;" onclick="quickAddRecommended(${r.id}, '${escapeHtml(r.name)}', ${r.price}, ${r.quantity})">Add Pick</button>
+          </div>
+        `).join('');
+      } catch {
+        grid.innerHTML = '<p class="page-subtitle">Recommendations unavailable right now.</p>';
+      }
+    }
+
+    function quickAddRecommended(id, name, price, stock) {
+      if (!currentProducts.some((p) => p.id === id)) {
+        currentProducts.push({ id, name, price, quantity: stock });
+      }
+      addToCart(id);
+    }
+
+    async function openProductDetails(id) {
+      const modal = document.getElementById('productModal');
+      const body = document.getElementById('productModalBody');
+      modal.classList.add('open');
+      body.innerHTML = '<p class="page-subtitle">Loading product details...</p>';
+      try {
+        const res = await apiFetch(`/store/products/${id}`);
+        const p = res.product;
+        const related = res.related || [];
+        body.innerHTML = `
+          <img src="${escapeHtml(p.image_url || './stock/dumbbels.png')}" alt="${escapeHtml(p.name)}" style="width:100%; max-height:220px; object-fit:contain; margin-bottom:1rem;">
+          <span class="pill">${escapeHtml(p.category)}</span>
+          <h2 style="margin:0.5rem 0 0.25rem;">${escapeHtml(p.name)}</h2>
+          <div style="font-size:1.35rem; font-weight:700; color:var(--accent); margin-bottom:0.5rem;">${formatINR(p.price)}</div>
+          <p class="page-subtitle">${escapeHtml(p.description || '')}</p>
+          <p style="font-size:0.85rem;">Stock: <strong>${p.quantity}</strong> (${escapeHtml(p.stockStatus)})</p>
+          <button class="btn btn-primary" onclick="addToCart(${p.id})" ${p.quantity <= 0 ? 'disabled' : ''}>Add to Cart</button>
+          ${related.length ? `
+            <h4 style="margin-top:1.5rem; margin-bottom:0.65rem;">Related In-Stock Products</h4>
+            <div class="grid grid-2">
+              ${related.map((rp) => `
+                <div class="card" style="padding:0.75rem;">
+                  <strong>${escapeHtml(rp.name)}</strong>
+                  <div class="page-subtitle" style="font-size:0.82rem;">${formatINR(rp.price)} · ${rp.quantity} left</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="pill pill-danger">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('closeProductModal').addEventListener('click', () => {
+      document.getElementById('productModal').classList.remove('open');
+    });
+
+    document.getElementById('clear-cart-btn').addEventListener('click', () => {
+      saveCart([]);
+      renderCart();
+    });
+
+    ['store-search', 'store-category', 'store-sort', 'store-instock'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        loadProducts();
+        if (id === 'store-search') loadRecommendations();
+      });
+      document.getElementById(id).addEventListener('change', loadProducts);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlSearch = new URLSearchParams(window.location.search).get('search');
+      if (urlSearch) document.getElementById('store-search').value = urlSearch;
+      renderCart();
+      loadProducts();
+      loadRecommendations();
+    });
   </script>
-
-
 </body>
 </html>

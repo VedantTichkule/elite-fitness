@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workout Generator — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>AI Workout <span>Generator</span></h1>
+        <p class="page-subtitle">Generate structured multi-day routines grounded in our exercise &amp; video library, then save &amp; log workouts.</p>
+      </div>
+      <a href="/exercise.html" class="btn btn-outline btn-sm">Browse Video Library</a>
+    </div>
+
+    <div id="wk-auth-gate" class="card" style="display:none; text-align:center;">
+      <h3>Sign in to generate and save workout plans</h3>
+      <a href="/login.html?next=/workouts.html" class="btn btn-primary" style="margin-top:0.75rem;">Login Now</a>
+    </div>
+
+    <div id="wk-content" class="grid grid-2" style="display:none; align-items:start;">
+      <div class="card card-glow">
+        <h3>Configure Your Plan</h3>
+        <form id="workout-gen-form">
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label">Fitness Goal</label>
+              <select id="wg-goal" class="select">
+                <option value="muscle_gain">Muscle Gain</option>
+                <option value="fat_loss">Fat Loss</option>
+                <option value="strength">Strength</option>
+                <option value="endurance">Endurance</option>
+                <option value="general_fitness">General Fitness</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Experience Level</label>
+              <select id="wg-level" class="select">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duration (mins/session)</label>
+              <input type="number" id="wg-duration" class="input" min="15" max="150" value="45">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Days / Week</label>
+              <input type="number" id="wg-days" class="input" min="1" max="6" value="4">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Available Equipment</label>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.9rem;">
+              <label><input type="checkbox" class="wg-equip" value="bodyweight" checked> Bodyweight</label>
+              <label><input type="checkbox" class="wg-equip" value="dumbbell" checked> Dumbbells</label>
+              <label><input type="checkbox" class="wg-equip" value="barbell"> Barbell</label>
+              <label><input type="checkbox" class="wg-equip" value="machine"> Machines</label>
+              <label><input type="checkbox" class="wg-equip" value="resistance_band"> Resistance Bands</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Target Muscle Focus (optional)</label>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.9rem;">
+              <label><input type="checkbox" class="wg-muscle" value="chest"> Chest</label>
+              <label><input type="checkbox" class="wg-muscle" value="back"> Back</label>
+              <label><input type="checkbox" class="wg-muscle" value="legs"> Legs</label>
+              <label><input type="checkbox" class="wg-muscle" value="shoulders"> Shoulders</label>
+              <label><input type="checkbox" class="wg-muscle" value="biceps"> Biceps</label>
+              <label><input type="checkbox" class="wg-muscle" value="triceps"> Triceps</label>
+              <label><input type="checkbox" class="wg-muscle" value="core"> Core</label>
+            </div>
+          </div>
+
+          <button type="submit" id="wg-submit" class="btn btn-primary" style="width:100%;">Generate &amp; Save Workout Plan</button>
+        </form>
+      </div>
+
+      <div id="saved-plans-container" style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card"><p class="page-subtitle">Loading your saved workout plans...</p></div>
+      </div>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, syncSession, showToast } = window.EliteAPI;
+
+    async function loadPlans() {
+      const container = document.getElementById('saved-plans-container');
+      const res = await apiFetch('/workouts/plans');
+      const plans = res.plans || [];
+      if (!plans.length) {
+        container.innerHTML = '<div class="card"><p class="page-subtitle">No saved workout plans yet. Configure and generate your first plan on the left!</p></div>';
+        return;
+      }
+      container.innerHTML = plans.map((p) => `
+        <div class="card ${p.is_active ? 'card-glow' : ''}">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="margin:0;">${escapeHtml(p.title)}</h3>
+            <span class="pill">${escapeHtml(p.generation_mode)}</span>
+          </div>
+          <p class="page-subtitle" style="font-size:0.86rem; margin:0.4rem 0 0.75rem;">
+            ${p.days_per_week} days/week · ${p.duration_mins} mins · ${escapeHtml(p.experience_level)}
+          </p>
+          <p style="font-size:0.88rem; color:#cbd5e1; background:rgba(255,255,255,0.04); padding:0.6rem; border-radius:8px;">
+            <strong>Weekly Progression:</strong> ${escapeHtml(p.weekly_progression || '')}
+          </p>
+          <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.85rem;">
+            ${(p.days || []).map((d) => `
+              <div style="border:1px solid var(--border-subtle); border-radius:10px; padding:0.8rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+                  <strong style="color:var(--accent);">Day ${d.day_number} (${escapeHtml(d.day_name)}): ${escapeHtml(d.focus_muscles)}</strong>
+                  <button class="btn btn-outline btn-sm" onclick="quickLogDay(${p.id}, '${escapeHtml(d.focus_muscles)}', ${p.duration_mins})">Log Session</button>
+                </div>
+                ${(d.exercises || []).map((ex) => `
+                  <div style="padding:0.4rem 0; border-top:1px solid rgba(148,163,184,0.1); font-size:0.88rem;">
+                    <strong>${escapeHtml(ex.name)}</strong> — ${ex.sets} sets × ${escapeHtml(ex.reps)} (Rest ${ex.rest_sec}s)
+                    <div class="page-subtitle" style="font-size:0.8rem;">${escapeHtml(ex.instructions)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function quickLogDay(planId, focus, mins) {
+      try {
+        await apiFetch('/workouts/logs', {
+          method: 'POST',
+          body: { plan_id: planId, workout_title: focus, muscle_group: 'full_body', duration_mins: mins, perceived_effort: 7 },
+        });
+        showToast(`Logged "${focus}" to your Dashboard!`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById('workout-gen-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('wg-submit');
+      btn.disabled = true;
+      btn.textContent = 'Generating Plan...';
+      try {
+        const availableEquipment = Array.from(document.querySelectorAll('.wg-equip:checked')).map((c) => c.value);
+        const targetMuscles = Array.from(document.querySelectorAll('.wg-muscle:checked')).map((c) => c.value);
+        await apiFetch('/ai/workouts/generate', {
+          method: 'POST',
+          body: {
+            fitnessGoal: document.getElementById('wg-goal').value,
+            experienceLevel: document.getElementById('wg-level').value,
+            durationMins: Number(document.getElementById('wg-duration').value),
+            daysPerWeek: Number(document.getElementById('wg-days').value),
+            availableEquipment: availableEquipment.length ? availableEquipment : ['bodyweight'],
+            targetMuscles,
+          },
+        });
+        showToast('Workout plan generated & saved!');
+        await loadPlans();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate & Save Workout Plan';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const sess = await syncSession();
+      if (!sess.loggedIn) {
+        document.getElementById('wk-auth-gate').style.display = 'block';
+        return;
+      }
+      document.getElementById('wk-content').style.display = 'grid';
+      loadPlans();
+    });
+  </script>
+</body>
+</html>

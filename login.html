@@ -1,102 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #222;
-        }
-        .container {
-            background-color: #443C3C;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            color: white;
-        }
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 5px;
-            border: none;
-        }
-        .btn {
-            background-color: red;
-            color: white;
-            padding: 10px;
-            border: none;
-            width: 100%;
-            cursor: pointer;
-        }
-        a {
-            color: lightblue;
-            text-decoration: none;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <div class="container">
-        <h2>Login</h2>
-        <input type="email" placeholder="Email">
-        <input type="password" placeholder="Password">
-        <button class="btn">Login</button>
-        <p>Don't have an account? <a href="form.html">Register</a></p>
+  <div id="ef-header"></div>
+  <main class="page-shell" style="display:flex; justify-content:center; align-items:center; min-height:76vh;">
+    <div class="card card-glow" style="max-width: 430px; width:100%;">
+      <span class="pill" style="margin-bottom:0.75rem;">Member Access</span>
+      <h1 style="font-size:1.75rem; margin-bottom:0.35rem;">Welcome Back</h1>
+      <p class="page-subtitle" style="margin-bottom:1.25rem;">Sign in to access your AI Coach, workout plans, memberships &amp; orders.</p>
+
+      <div id="login-error" class="pill pill-danger" style="display:none; width:100%; margin-bottom:1rem; padding:0.65rem;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="input" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="input" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <p class="page-subtitle" style="margin-top:1.15rem; text-align:center;">
+        New to EliteFitness? <a href="/form.html">Create an account</a>
+      </p>
     </div>
-    <script>
-        // Check if user is already logged in
-        async function checkSession() {
-            try {
-                const response = await fetch("http://localhost:5001/check-session", {
-                    credentials: "include"
-                });
-                const data = await response.json();
-                if (data.loggedIn) {
-                    window.location.href = "index.html";
-                }
-            } catch (error) {
-                console.error('Session check error:', error);
-            }
-        }
+  </main>
+  <div id="ef-footer"></div>
 
-        // Check session on page load
-        checkSession();
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, setSession, syncSession } = window.EliteAPI;
 
-        document.querySelector(".btn").addEventListener("click", async function (e) {
-            e.preventDefault();
-    
-            const email = document.querySelector("input[type='email']").value;
-            const password = document.querySelector("input[type='password']").value;
-    
-            try {
-                const response = await fetch("http://localhost:5001/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({ email, password })
-                });
-    
-                const data = await response.json();
-    
-                if (response.ok) {
-                    // Store user data in localStorage for frontend use
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    alert("Login successful!");
-                    window.location.href = "index.html";
-                } else {
-                    alert(data.error);
-                }
-            } catch (error) {
-                console.error('Login error:', error);
-                alert('Login failed. Please try again.');
-            }
+    document.addEventListener('DOMContentLoaded', async () => {
+      const sess = await syncSession();
+      if (sess.loggedIn) {
+        window.location.href = '/dashboard.html';
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const data = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: { email, password },
         });
-    </script>
-    
+        setSession({
+          token: data.token,
+          user: data.user,
+          profile: data.profile,
+          membership: data.membership,
+        });
+        const nextUrl = new URLSearchParams(window.location.search).get('next') || '/dashboard.html';
+        window.location.href = nextUrl;
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+  </script>
 </body>
 </html>

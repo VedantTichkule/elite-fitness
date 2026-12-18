@@ -1,1167 +1,590 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Fitness</title>
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
-    
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EliteFitness — AI-Powered Intelligent Fitness Ecosystem</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .hero-banner {
+      position: relative;
+      min-height: 76vh;
+      display: flex;
+      align-items: center;
+      padding: 4rem 1.25rem;
+      background: linear-gradient(120deg, rgba(7, 10, 15, 0.92) 35%, rgba(7, 10, 15, 0.58) 100%),
+                  url('./stock/gym image.jpg') center/cover no-repeat;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .hero-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.6rem);
+      line-height: 1.04;
+      margin: 0 0 1rem;
+    }
+    .hero-title span {
+      color: var(--accent);
+    }
+    .hero-lead {
+      max-width: 660px;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+      margin-bottom: 1.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 2.75rem 0 1.25rem;
+    }
+    .section-title-row h2 {
+      margin: 0;
+      font-size: 1.65rem;
+    }
+    .section-title-row h2 span {
+      color: var(--accent);
+    }
+    .tile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 145px;
+    }
+    .tile-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+    .tile-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+    }
+    .tile-card span.accent-tag {
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .plan-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .plan-price {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.4rem 0 0.8rem;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .plan-features li {
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+    .search-results-panel {
+      margin-top: 1rem;
+      display: none;
+    }
+    .search-results-panel.open {
+      display: block;
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="css/style.css">
-<style>
-    html{
-        scroll-behavior: smooth;
-    }
-    body{
-        margin: 0px;
-        padding:0px;
-        background: url('./stock/gym\ image.jpg');
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-    }
-   
-    .left{
-        border: 0px solid red;
-        display: inline-block;
-        position: relative;
-        left: 50px;
-        width: 200px;
-    }
-    .logo{
-        margin-left: -30px;
-        margin-top: 5px;
-    }
-    .center{
-        border: 0;
-        display: inline-block;
-        position: absolute;
-        left: 500px;
-        padding: 15px;
-        
-    }
-    .center a{
-        text-decoration: none;
-        margin: 0 25px;
-        font-size: 20px;
-        color: #FFFFFF;
-        font-weight: bold;
-        transition: color 0.3s ease-in-out;
-        font-family: Inter-Bold, Helvetica Neue, Helvetica, Roboto, Arial, sans-serif;
-         
-    }
-    .center a:hover{
-        color:black;
-    }
-    .right{
-        border: 0px solid yellow;
-        display: flex;
-        position: absolute;
-        right: 50px;
-        top: 4px;
-        gap: 15px;
-        
-    }
-    nav{
-        /*background-color: rgb(133, 133, 129);*/
-        background: transparent;
-        height: 3em;
-    }
-    .login-page img{
-        position: relative;
-        top: 5px;
-        height: 2em;
-        display: inline;
-    }
-    img{
-        height: 3em;
-        border-radius: 70%;
-    }
-    .cart img{
-        height: 2.8em;
-        position: relative;
-        display: inline;
-        top: -1px;
-    }
-    .mid{
-        position: absolute;
-        top: 25%;
-        left: 10%;
-        text-align: left;
-        color:white ;
-        z-index: 10;
-    }
-    .first-line h2{
-        font-size: 100px;
-        margin: 0;
-        font-weight: normal;
-    }
-    .second-line h1{
-        font-size: 150px;
-        margin: 0;
-        font-weight: bold;
-    }
-    .container1{
-        margin-top: 42%;
-        display: flex;
-        border: solid #45ffcc;
-        border-radius: 10px;
-        gap: 2%;
-        justify-content: center;
-        align-items: center;
-        overflow: hidden;
-        padding: 20px;
-        margin-left: 50px;
-        margin-right: 50px;
-        text-decoration: none;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-    .container1 img{
-        border-radius: 2%;
-        height: 15em;
-        width: 15em;
-        object-fit: cover;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-    .container1 img:hover{
-        transform: scale(1.1);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    .container1:hover{
-        transform: scale(1.05);
-        box-shadow: #cecece;
-    }
-    .card1 {
-        width: 15em;
-        height: 15em;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-color:rgba(0,0,0,0.7);
-        box-shadow:  0 0 5px #45ffcc;
-        border-radius: 2%;
-        cursor: pointer;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        text-align: center;
-        text-decoration: none;
-    }
-
-/* "Nearby" in h2 */
-    .card1 h2 {
-        font-size: 1.8em;
-        font-weight: bold;
-        color: #ffffff;
-        margin: 0;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* "GYMS" in span */
-    .card1 span {
-        font-size: 1.5em;
-        font-weight: bold;
-        color: #ff4500;
-        letter-spacing: 2px;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* Hover Effect */
-    .card1:hover {
-        transform: scale(1.1);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    .card2 {
-        width: 15em;
-        height: 15em;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-color:rgba(0,0,0,0.7);
-        box-shadow:  0 0 5px #45ffcc;
-        border-radius: 2%;
-        cursor: pointer;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        text-align: center;
-        text-decoration: none;
-    }
-
-/* "Nearby" in h2 */
-    .card2 h2 {
-        font-size: 1.8em;
-        font-weight: bold;
-        color: #ffffff;
-        margin: 0;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* "GYMS" in span */
-    .card2 span {
-        font-size: 1.5em;
-        font-weight: bold;
-        color: #ff4500;
-        letter-spacing: 2px;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* Hover Effect */
-    .card2:hover {
-        transform: scale(1.1);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    .card3 {
-        width: 15em;
-        height: 15em;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-color:rgba(0,0,0,0.7);
-        box-shadow:  0 0 5px #45ffcc;
-        border-radius: 2%;
-        cursor: pointer;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        text-align: center;
-    }
-
-/* "Nearby" in h2 */
-    .card3 h2 {
-        font-size: 1.8em;
-        font-weight: bold;
-        color: #ffffff;
-        margin: 0;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* "GYMS" in span */
-    .card3 span {
-        font-size: 1.5em;
-        font-weight: bold;
-        color: #ff4500;
-        letter-spacing: 2px;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* Hover Effect */
-    .card3:hover {
-        transform: scale(1.1);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    .card4 {
-        width: 15em;
-        height: 15em;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-color:rgba(0,0,0,0.7);
-        box-shadow:  0 0 5px #45ffcc;
-        border-radius: 2%;
-        cursor: pointer;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        text-align: center;
-        text-decoration: none;
-    }
-
-/* "Nearby" in h2 */
-    .card4 h2 {
-        font-size: 1.8em;
-        font-weight: bold;
-        color: #efefef;
-        margin: 0;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* "GYMS" in span */
-    .card4 span {
-        font-size: 1.5em;
-        font-weight: bold;
-        color: #ff4500;
-        letter-spacing: 2px;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* Hover Effect */
-    .card4:hover {
-        transform: scale(1.1);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    .card5 {
-        width: 15em;
-        height: 15em;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-color:rgba(0,0,0,0.7);
-        box-shadow:  0 0 5px #45ffcc;
-        border-radius: 2%;
-        cursor: pointer;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        text-align: center;
-        text-decoration: none;
-    }
-
-/* "Nearby" in h2 */
-    .card5 h2 {
-        font-size: 1.8em;
-        font-weight: bold;
-        color: #f6f6f6;
-        margin: 0;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* "GYMS" in span */
-    .card5 span {
-        font-size: 1.5em;
-        font-weight: bold;
-        color: #ff4500;
-        letter-spacing: 2px;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    /* Hover Effect */
-    .card5:hover {
-        transform: scale(1.1);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    
-    .container2{
-        margin-top: 5%;
-        margin-bottom: 10px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        overflow: hidden;
-        padding: 20px;
-        margin-left: 50px;
-        margin-right: 50px;
-        gap: 2%;
-        border: solid #45ffcc;
-        border-radius: 10px;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-    .container2 img{
-        border-radius: 2%;
-        height: 15em;
-        width: 15em;
-        object-fit: cover;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-    .container2 img:hover{
-        transform: scale(1.0.5);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
-    .container2:hover{
-        transform: scale(1.05);
-        box-shadow: #cecece;
-    }
-    
-    .container3{
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 2%;
-        margin-top: 4%;
-        overflow: hidden;
-        margin-left: 50px;
-        margin-right: 50px;
-        border: solid #45ffcc;
-        border-radius: 10px;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        margin-bottom: 20px;
-        padding: 20px;
-        padding-top: 80px;
-        position: relative;
-    }
-    .container3:hover{
-        transform: scale(1.05);
-        box-shadow: #cecece;
-    }
-    .plans{
-        position:absolute;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        top: 5px;
-        left: 50%;
-        transform: translate(-50%);
-        background: rgba(0, 0, 0, 0.9); /* Background to separate it from border */
-        padding: 10px 10px;
-         border-radius: 10px;
-         gap: 5%;
-        
-    }
-
-    .plans h2 {
-        font-size: 2rem;
-        font-weight: bold;
-        color: white;
-        margin: 0;
-    }
-
-    .plans span {
-        font-size: 2rem;
-        color: #45ffcc;
-    }
-    
-    .basic{
-        
-        padding: 30px;
-        height: 15em;
-        width: 15em;
-        background-color:rgba(0,0,0,0.7);
-        border-radius: 28px;
-        border: 1px solid transparent;
-        box-shadow:  0 0 5px #45ffcc;
-        transition: all 0.5s ease;
-        cursor:pointer;
-        color : white;
-    
-    }
-    .basic:hover{
-        transform: scale(1.1);
-        box-shadow: 0px 10px 20px rgba(0,0,0,0.3);
-    }
-    .pro{
-        padding: 30px;
-        height: 15em;
-        width: 15em;
-        background-color:rgba(0,0,0,0.7);
-        border-radius: 28px;
-        border: 1px solid transparent;
-        box-shadow: 0 0 5px #45ffcc;
-        transition: all 0.5s ease;
-        cursor:pointer;
-        color : white; 
-    }
-    .pro:hover{
-        transform: scale(1.1);
-        box-shadow: 0px 10px 20px rgba(0,0,0,0.3);
-    }
-    .elite{
-        padding: 30px;
-        height: 15em;
-        width: 15em;
-        background-color:rgba(0,0,0,0.7);
-        border-radius: 28px;
-        border: 1px solid transparent;
-        box-shadow: 0 0 5px #45ffcc;
-        transition: all 0.5s ease;
-        cursor:pointer;
-        color : white; 
-    }
-    .elite:hover{
-        transform: scale(1.1);
-        box-shadow: 0px 10px 20px rgba(0,0,0,0.3);
-    }
-    .join {
-        display: inline-block; 
-        margin-top: 30px;
-        padding: 2px 10px; 
-        border: 2px solid #45ffcc; 
-        border-radius: 8px; 
-        background-color: transparent; 
-        color: #45ffcc; 
-        font-weight: bold; 
-        text-decoration: none; 
-        transition: all 0.3s ease-in-out; 
-    }
-
-    .join:hover {
-        transform: scale(1.08);
-        background-color: #45ffcc; 
-        color: black; 
-        box-shadow: 0 0 5px #45ffcc; 
-    }
-    .container4{
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 2%;
-        margin-top: 2%;
-        overflow: hidden;
-        margin-left: 50px;
-        margin-right: 50px;
-        border: solid #45ffcc;
-        border-radius: 10px;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-        margin-bottom: 20px;
-        padding: 20px;
-        padding-top: 80px;
-        position: relative;
-    }
-
-    .review{
-        position:absolute;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        top: 5px;
-        left: 50%;
-        transform: translate(-50%);
-        background: rgba(219, 137, 137, 0.9); /* Background to separate it from border */
-        padding: 10px 10px;
-        border-radius: 10px;
-        gap: 5%;
-    }
-    .review h2 {
-        font-size: 2rem;
-        font-weight: bold;
-        color: white;
-        margin: 0;
-    }
-    .R1{
-        
-        padding: 30px;
-        height: 15em;
-        width: 15em;
-        background-color:rgba(0,0,0,0.7);
-        border-radius: 28px;
-        border: 1px solid transparent;
-        box-shadow:  0 0 5px #45ffcc;
-        transition: all 0.5s ease;
-        cursor:pointer;
-        color : white;
-    
-    }
-    .R2{
-        
-        padding: 30px;
-        height: 15em;
-        width: 15em;
-        background-color:rgba(0,0,0,0.7);
-        border-radius: 28px;
-        border: 1px solid transparent;
-        box-shadow:  0 0 5px #45ffcc;
-        transition: all 0.5s ease;
-        cursor:pointer;
-        color : white;
-    
-    }
-    .R3{
-        
-        padding: 30px;
-        height: 15em;
-        width: 15em;
-        background-color:rgba(0,0,0,0.7);
-        border-radius: 28px;
-        border: 1px solid transparent;
-        box-shadow:  0 0 5px #45ffcc;
-        transition: all 0.5s ease;
-        cursor:pointer;
-        color : white;
-    
-    }
-    .container4 img{
-        height: 5em;
-        width: 5em;
-        border-radius: 50%;
-    }
-    .starRating {
-        font-size: 30px; /* Adjust star size */
-        color: gold; /* Star color */
-            
-    }
-    .bottom{
-        margin-top: 2%;
-        overflow: hidden;
-        padding-top: 10px;
-        background-color:rgba(255, 251, 251, 0.7);
-        color: rgb(0, 0, 0);
-        text-align: center;
-    }
-    .social_media{
-        gap: 1%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    .cart-container {
-    display: none;
-    position: absolute;
-    top: 50px;
-    right: 20px;
-    width: 300px;
-    background: white;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    padding: 10px;
-    border-radius: 5px;
-}
-
-    .review-card {
-        background: rgba(0, 0, 0, 0.8);
-        border-radius: 15px;
-        padding: 20px;
-        width: calc(33.33% - 20px);
-        min-width: 300px;
-        box-shadow: 0 0 15px #45ffcc;
-        transition: transform 0.3s ease;
-        margin: 0 10px;
-    }
-
-    .review-card:hover {
-        transform: translateY(-5px);
-    }
-
-    .review-card h3 {
-        color: #45ffcc;
-        margin: 10px 0;
-        font-size: 1.2em;
-    }
-
-    .review-card .starRating {
-        color: gold;
-        font-size: 20px;
-        margin: 10px 0;
-    }
-
-    .review-card p {
-        color: #fff;
-        line-height: 1.5;
-        margin: 10px 0;
-        font-size: 0.9em;
-    }
-
-    .review-card small {
-        color: #45ffcc;
-        font-size: 12px;
-    }
-
-    .submit-review-btn {
-        background: #45ffcc;
-        color: black !important;
-        padding: 8px 15px;
-        border-radius: 5px;
-        transition: all 0.3s ease;
-    }
-
-    .submit-review-btn:hover {
-        background: #00ffaa;
-        transform: scale(1.05);
-        box-shadow: 0 0 10px #45ffcc;
-    }
-
-    @media (max-width: 1000px) {
-        .review-card {
-            width: calc(50% - 20px);
-        }
-    }
-
-    @media (max-width: 700px) {
-        .review-card {
-            width: 100%;
-            margin: 10px 0;
-        }
-    }
-
-    .signup-btn {
-        background: #45ffcc;
-        color: black;
-        padding: 10px 25px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: bold;
-        transition: all 0.3s ease;
-        display: inline-block;
-        margin-right: 10px;
-        font-size: 16px;
-        border: 2px solid transparent;
-        cursor: pointer;
-    }
-
-    .signup-btn:hover {
-        background: #00ffaa;
-        transform: scale(1.05);
-        box-shadow: 0 0 15px #45ffcc;
-        border-color: #45ffcc;
-    }
-
-    .logout-btn {
-        background: linear-gradient(90deg, #ff5858 0%, #f857a6 100%);
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        padding: 12px 32px;
-        font-size: 1.1rem;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 4px 14px rgba(255, 88, 88, 0.15);
-        transition: background 0.3s, transform 0.2s;
-        margin-right: 10px;
-    }
-    .logout-btn:hover {
-        background: linear-gradient(90deg, #f857a6 0%, #ff5858 100%);
-        transform: translateY(-2px) scale(1.04);
-    }
-    #username-display {
-        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-        font-size: 1.15rem;
-        color: #7fffd4;
-        font-weight: bold;
-        letter-spacing: 0.5px;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.08);
-        margin-right: 10px;
-    }
-</style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <body>
-    
+  <div id="ef-header"></div>
 
+  <!-- Hero Section -->
+  <section class="hero-banner">
+    <div class="hero-content">
+      <div class="hero-kicker">AI-Powered Fitness &amp; E-Commerce Ecosystem</div>
+      <h1 class="hero-title">WE ARE <span>ELITE</span></h1>
+      <p class="hero-lead">
+        Personalized AI workout engineering, Mifflin-St Jeor smart nutrition, real-time progress analytics,
+        membership automation, and intelligent supplement &amp; gear discovery—powered by a 4-service architecture.
+      </p>
 
-<script src="js/userAvatar.js"></script>
-    <header>
-     <nav>
-        <!--for logo-->
-        <div class="right">
-            <div class="login-page">
-                <a href="./form.html" id="signup-btn" class="signup-btn">Sign Up / Login</a>
-                <button id="logout-btn" class="logout-btn" style="display: none;">Logout</button>
-            </div>
-            <div class="cart">
-                <a href="#" id="cart-section">
-                    <img src="./stock/cart.png" alt="cart-icon">
-                </a>
-            </div>
-            <div id="username-display" style="color: #45ffcc; font-weight: bold; margin-right: 10px;"></div>
+      <div class="hero-actions">
+        <a href="/ai-coach.html" class="btn btn-primary">Launch AI Coach</a>
+        <a href="/workouts.html" class="btn btn-outline">AI Workout Generator</a>
+        <a href="/store.html" class="btn btn-ghost">Intelligent Store</a>
+        <a href="/memberships.html" class="btn btn-ghost">Explore Plans</a>
+      </div>
+
+      <!-- AI Natural-Language Smart Search -->
+      <div style="max-width: 780px;">
+        <form id="smart-search-form" class="smart-search-bar">
+          <input
+            type="text"
+            id="smart-search-input"
+            placeholder='Try: "Show me workouts for building chest muscles" or "Find products for home workouts"'
+            aria-label="AI Smart Search"
+          >
+          <button type="submit" class="btn btn-primary btn-sm">Smart Search</button>
+        </form>
+        <div id="smart-search-chips" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.65rem;">
+          <button type="button" class="pill quick-q" data-q="Show me workouts for building chest muscles" style="cursor:pointer;">Chest workouts</button>
+          <button type="button" class="pill quick-q" data-q="Find products suitable for home workouts" style="cursor:pointer;">Home workout gear</button>
+          <button type="button" class="pill quick-q" data-q="Create a beginner-friendly workout plan" style="cursor:pointer;">Beginner workout</button>
+          <button type="button" class="pill quick-q" data-q="Show me affordable gym membership options" style="cursor:pointer;">Affordable memberships</button>
         </div>
-        <div id="cart-container" class="cart-container">
-            <iframe id="cart-frame" src="" width="100%" height="400px" style="border: none;"></iframe>
-        </div>
-        <script>
-            document.getElementById("cart-section").addEventListener("click", function(event) {
-                event.preventDefault(); // Prevent default anchor behavior
-                let cartFrame = document.getElementById("cart-frame");
-                let cartContainer = document.getElementById("cart-container");
-    
-                if (cartContainer.style.display === "none" || cartContainer.style.display === "") {
-                    cartFrame.src = "./scratch/cart.html"; // Load cart.html inside iframe
-                    cartContainer.style.display = "block";
-                } else {
-                    cartContainer.style.display = "none";
-                }
-            });
-                window.addEventListener("message", (event) => {
-                if (event.data.type === "cartHeight") {
-                    document.getElementById("cart-container").style.height = event.data.height + "px";
-                }
-            });
-            document.addEventListener("DOMContentLoaded", function () {
-            if (localStorage.getItem("openCart") === "true") {
-                localStorage.removeItem("openCart");
-                document.getElementById("cart-section").click();
-            }
-        });
-        </script>
-        
-            
 
-
-
-
-
-
-        <!--for center-->
-        <div class="center">
-            
-            <a href="#container1">Mind & Care</a>
-            <a href="#container2">Fitness</a>
-            <a href="store.html">Store</a>
-            <a href="contact.html">Contact Details</a>
-
-        </div>
-        <!--for left-->
-        <div class="left">
-            <div class="logo">
-                <img src="./stock/images.jpg" alt="logo">
-            </div>
-            <DIV class="elite-text">
-                ELITE
-            </DIV>
-        </div>
-     </nav>
-    </header>
-
-    <div class="mid">
-        <div class="mid-matter">
-            <div class="first-line">
-                <h2>WE ARE</h2>
-            </div>
-            <div class="second-line">
-                <h1>ELITE</h1>
-            </div>
-        </div>
+        <div id="smart-search-results" class="card card-glow search-results-panel"></div>
+      </div>
     </div>
-<div class="container1" id="container1">
-        
-        <div class="card1" onclick="findSportsClub()" >
-            <h2>Sports </h2>
-            <span>Club</span>
+  </section>
+
+  <main class="page-shell">
+    <!-- AI Ecosystem Quick Modules -->
+    <div class="section-title-row">
+      <div>
+        <h2>Intelligent <span>Fitness Modules</span></h2>
+        <p class="page-subtitle">Every feature is backed by persistent MySQL data and real microservice APIs.</p>
+      </div>
+      <a href="/dashboard.html" class="btn btn-outline btn-sm">Open Progress Dashboard</a>
+    </div>
+
+    <div class="grid grid-4">
+      <a href="/ai-coach.html" class="tile-card card-glow">
+        <div>
+          <span class="accent-tag">AI Assistant</span>
+          <h3>AI Personal Coach</h3>
+          <p class="page-subtitle">Context-aware coaching that reads your profile, logs &amp; live store stock.</p>
         </div>
-        
-        <div class="card2" onclick="findMassageCenter()">
-            <h2>Massage</h2>
-            <span>Center</span>
+        <span style="color: var(--accent); font-size:0.85rem; margin-top:0.8rem;">Open Coach →</span>
+      </a>
+      <a href="/workouts.html" class="tile-card">
+        <div>
+          <span class="accent-tag">Training</span>
+          <h3>AI Workout Builder</h3>
+          <p class="page-subtitle">Generate multi-day splits by equipment, duration &amp; target muscles.</p>
         </div>
-        <div class="card3" onclick="findGymsByLocation()">
-            
-           <h2>Near by</h2> 
-            <span>GYMS</span>
+        <span style="color: var(--accent); font-size:0.85rem; margin-top:0.8rem;">Build Plan →</span>
+      </a>
+      <a href="/nutrition.html" class="tile-card">
+        <div>
+          <span class="accent-tag">Nutrition</span>
+          <h3>AI Meal &amp; Macro Planner</h3>
+          <p class="page-subtitle">Built on Mifflin-St Jeor BMR with customizable meals &amp; wellness guidance.</p>
         </div>
-        <div class="card4" onclick="findYogaCenter()">
-            <h2>Yoga</h2>
-            <span>Center</span>
+        <span style="color: var(--accent); font-size:0.85rem; margin-top:0.8rem;">Plan Nutrition →</span>
+      </a>
+      <a href="/dashboard.html" class="tile-card">
+        <div>
+          <span class="accent-tag">Analytics</span>
+          <h3>Progress &amp; Badges</h3>
+          <p class="page-subtitle">Track workouts, body metrics, consistency score &amp; weekly AI reports.</p>
         </div>
-        <div class="card5" onclick="findMeditationCenter()">
-            <h2>Meditation</h2>
-            <span>Centers</span>
+        <span style="color: var(--accent); font-size:0.85rem; margin-top:0.8rem;">View Analytics →</span>
+      </a>
+    </div>
+
+    <!-- Mind & Care (Google Maps Discovery - Preserved & Upgraded) -->
+    <div class="section-title-row" id="container1">
+      <div>
+        <h2>Mind &amp; <span>Nearby Discovery</span></h2>
+        <p class="page-subtitle">Locate nearby gyms, sports clubs, yoga, and recovery centers via Google Maps.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-4" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+      <div class="tile-card" onclick="openMapsModal('sports club')">
+        <div><span class="accent-tag">Maps Search</span><h3>Sports Club</h3></div>
+        <p class="page-subtitle">Discover courts, turf &amp; athletic clubs near you.</p>
+      </div>
+      <div class="tile-card" onclick="openMapsModal('massage center')">
+        <div><span class="accent-tag">Recovery</span><h3>Massage Center</h3></div>
+        <p class="page-subtitle">Post-workout sports massage &amp; recovery studios.</p>
+      </div>
+      <div class="tile-card" onclick="openMapsModal('gyms')">
+        <div><span class="accent-tag">Strength</span><h3>Nearby Gyms</h3></div>
+        <p class="page-subtitle">Find top-rated strength &amp; conditioning gyms.</p>
+      </div>
+      <div class="tile-card" onclick="openMapsModal('yoga center')">
+        <div><span class="accent-tag">Mobility</span><h3>Yoga Center</h3></div>
+        <p class="page-subtitle">Guided flexibility, breathwork &amp; flow classes.</p>
+      </div>
+      <div class="tile-card" onclick="openMapsModal('meditation center')">
+        <div><span class="accent-tag">Mindfulness</span><h3>Meditation Centers</h3></div>
+        <p class="page-subtitle">Stress relief &amp; mental recovery sanctuaries.</p>
+      </div>
+    </div>
+
+    <!-- Fitness Guides & Quick Calculator (Preserved) -->
+    <div class="section-title-row" id="container2">
+      <div>
+        <h2>Training <span>Library &amp; Guides</span></h2>
+        <p class="page-subtitle">Video demonstrations, Mifflin-St Jeor quick calculator, safety &amp; schedules.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-4" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+      <a href="/exercise.html" class="tile-card">
+        <div><span class="accent-tag">Videos</span><h3>Exercises at Gym</h3></div>
+        <p class="page-subtitle">Video demos &amp; form cues by muscle group.</p>
+      </a>
+      <div class="tile-card" id="diet-chart-card">
+        <div><span class="accent-tag">Mifflin-St Jeor</span><h3>Quick Diet Calculator</h3></div>
+        <p class="page-subtitle">Instant daily calories, protein, carbs &amp; fats.</p>
+      </div>
+      <a href="/prosAnsCons.html" class="tile-card">
+        <div><span class="accent-tag">Comparison</span><h3>Pros &amp; Cons of Gym</h3></div>
+        <p class="page-subtitle">Strength, cardio &amp; flexibility trade-offs.</p>
+      </a>
+      <a href="/precautions.html" class="tile-card">
+        <div><span class="accent-tag">Safety</span><h3>Precautions at Gym</h3></div>
+        <p class="page-subtitle">Equipment setup, hydration &amp; injury prevention.</p>
+      </a>
+      <a href="/schedule.html" class="tile-card">
+        <div><span class="accent-tag">Templates</span><h3>Gym Schedule</h3></div>
+        <p class="page-subtitle">1-hour &amp; 2-hour weekly split templates.</p>
+      </a>
+    </div>
+
+    <!-- Membership Plans (Previously Missing HTML, Now Live from :5001) -->
+    <div class="section-title-row" id="container3">
+      <div>
+        <h2>Membership <span>Plans</span></h2>
+        <p class="page-subtitle">Subscribe and manage your pass with verified payment processing &amp; renewal alerts.</p>
+      </div>
+      <a href="/memberships.html" class="btn btn-outline btn-sm">Compare &amp; Manage</a>
+    </div>
+    <div id="home-plans-grid" class="grid grid-3">
+      <div class="card"><p class="page-subtitle">Loading membership plans...</p></div>
+    </div>
+
+    <!-- Live Customer Reviews (Migrated from localStorage to MySQL :5002) -->
+    <div class="section-title-row" id="container4">
+      <div>
+        <h2>Member <span>Reviews</span></h2>
+        <p class="page-subtitle">Verified member experiences stored in MySQL.</p>
+      </div>
+      <a href="/review.html" class="btn btn-primary btn-sm">Submit Review</a>
+    </div>
+    <div id="reviews-container" class="grid grid-3">
+      <div class="card"><p class="page-subtitle">Loading reviews...</p></div>
+    </div>
+  </main>
+
+  <!-- Quick Mifflin-St Jeor Diet Calculator Modal -->
+  <div id="dietCalcModal" class="ef-modal-backdrop">
+    <div class="ef-modal">
+      <button id="closeDietCalc" class="ef-modal-close">&times;</button>
+      <h2 style="margin-bottom:0.3rem;">Mifflin-St Jeor Diet Calculator</h2>
+      <p class="page-subtitle" style="margin-bottom:1rem;">Quick estimate—open the AI Nutrition page to generate &amp; save full meal plans.</p>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="diet-age">Age</label>
+          <input type="number" id="diet-age" class="input" min="12" max="100" value="24">
         </div>
-
-   </div>
-   <script>
-    function checkLogin() {
-        const userData = localStorage.getItem('user');
-        if (!userData) return false;
-        try {
-            const user = JSON.parse(userData);
-            if (!user.username || !user.email) return false;
-            return true;
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function displayUsername() {
-        const userData = localStorage.getItem('user');
-        const signupBtn = document.getElementById('signup-btn');
-        const logoutBtn = document.getElementById('logout-btn');
-        const usernameDisplay = document.getElementById('username-display');
-
-        if (checkLogin()) {
-            const user = JSON.parse(userData);
-            usernameDisplay.textContent = `Welcome, ${user.username}`;
-            signupBtn.style.display = 'none';
-            logoutBtn.style.display = 'inline-block';
-        } else {
-            usernameDisplay.textContent = '';
-            signupBtn.style.display = 'inline-block';
-            logoutBtn.style.display = 'none';
-        }
-    }
-
-    async function logoutUser() {
-        try {
-            const response = await fetch('http://localhost:5001/logout', {
-                method: 'POST',
-                credentials: 'include'
-            });
-            if (response.ok) {
-                localStorage.removeItem('user');
-                displayUsername();
-                window.location.href = 'login.html';
-            } else {
-                alert('Logout failed!');
-            }
-        } catch (err) {
-            alert('Logout error!');
-        }
-    }
-
-    function openGoogleMaps(searchQuery) {
-        if (!checkLogin()) {
-            alert('Please login to access this feature');
-            window.location.href = 'form.html';
-            return;
-        }
-        
-        let userLocation = prompt("Enter your location (e.g., Nagpur, Maharashtra):");
-        if (userLocation) {
-            let googleMapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(searchQuery)}+in+${encodeURIComponent(userLocation)}`;
-            window.open(googleMapsUrl, "_blank");
-        } else {
-            alert("Please enter a valid location.");
-        }
-    }
-
-    function findSportsClub() {
-        openGoogleMaps("sports club");
-    }
-
-    function findMassageCenter() {
-        openGoogleMaps("massage center");
-    }
-
-    function findGymsByLocation() {
-        openGoogleMaps("gyms");
-    }
-
-    function findYogaCenter() {
-        openGoogleMaps("yoga center");
-    }
-
-    function findMeditationCenter() {
-        openGoogleMaps("meditation center");
-    }
-</script>
-<div class="container2" id="container2">
-    <a href="./exercise.html" style="text-decoration: none; color: inherit;">
-    <div class="card1" >
-        <h2>Exercises at </h2>
-        <span>Gym</span>
-    </div>
-</a>
-<a href="#" style="text-decoration: none; color: inherit;" id="diet-chart-card">
-    <div class="card2">
-        <h2>Diet </h2>
-        <span>Calculator</span>
-    </div>
-</a>
-<a href="./prosAnsCons.html" style="text-decoration: none; color: inherit;">
-    <div class="card3"  >
-        <h2>Pros & Cons </h2>
-        <span>of Gym</span>
-    </div>
-</a>
-    <a href="./precautions.html" style="text-decoration: none; color: inherit;">
-    <div class="card4"  >
-        <h2>Precautions</h2> 
-        <span>at Gym</span>
-    </div>
-</a>
-<a href="./schedule.html" style="text-decoration: none; color: inherit;">
-    <div class="card5"  >
-        <h2>Gym </h2>
-        <span>Schedule</span>
-    </div>
-</a>
-</div>
-
-<div class="container4">
-    <div class="review">
-        <h2>Client Reviews</h2>
-        <a href="review.html" class="submit-review-btn" style="color: #45ffcc; text-decoration: none; margin-left: 20px;">Submit Review</a>
-    </div>
-    <div id="reviews-container" style="display: flex; justify-content: space-between; padding: 20px; max-width: 1200px; margin: 0 auto;">
-        <!-- Reviews will be loaded here dynamically -->
-    </div>
-</div>
-<footer>
-    <div class="bottom">
-    
-        <div class="social_media">
-            <img src="./stock/insta logo.png" alt="insta">
-            <img src="./stock/facebook.png" alt="facebook">
-            <img src="./stock/youtube.png" alt="youtube">
-            
+        <div class="form-group">
+          <label class="form-label" for="diet-gender">Gender</label>
+          <select id="diet-gender" class="select">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
         </div>
-        <h4>© Elite Fitness - All Rights Reserved</h4>
+        <div class="form-group">
+          <label class="form-label" for="diet-weight">Weight (kg)</label>
+          <input type="number" id="diet-weight" class="input" min="25" max="250" value="70">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="diet-height">Height (cm)</label>
+          <input type="number" id="diet-height" class="input" min="100" max="250" value="175">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="diet-activity">Activity Level</label>
+        <select id="diet-activity" class="select">
+          <option value="1.2">Sedentary (desk job)</option>
+          <option value="1.375">Lightly active (1–3 days/week)</option>
+          <option value="1.55" selected>Moderately active (3–5 days/week)</option>
+          <option value="1.725">Very active (6–7 days/week)</option>
+          <option value="1.9">Extra active (athlete / physical job)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <button id="calcDietBtn" class="btn btn-primary">Calculate Macros</button>
+        <a href="/nutrition.html" class="btn btn-outline">Open AI Meal Planner</a>
+      </div>
+      <div id="dietCalcResult" style="margin-top:1rem;"></div>
     </div>
-</footer>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Check login status and update display
-        displayUsername();
-
-        // Handle logout
-        const logoutBtn = document.getElementById('logout-btn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', logoutUser);
-        }
-
-        // Protect all clickable elements except signup button
-        const protectedElements = document.querySelectorAll('a[href], button');
-        protectedElements.forEach(element => {
-            if (element.id === 'signup-btn' || element.parentElement.id === 'signup-btn') return;
-            
-            element.addEventListener('click', function(e) {
-                if (!checkLogin()) {
-                    e.preventDefault();
-                    alert('Please login to access this feature');
-                    window.location.href = 'form.html';
-                }
-            });
-        });
-
-        // Load reviews only if properly logged in
-        if (checkLogin()) {
-            loadReviews();
-        } else {
-            const reviewsContainer = document.getElementById('reviews-container');
-            reviewsContainer.innerHTML = `
-                <div class="review-card" style="width: 100%; text-align: center;">
-                    <h3>Please Login</h3>
-                    <p>Login to view and submit reviews</p>
-                    <a href="form.html" class="submit-review-btn">Login Now</a>
-                </div>
-            `;
-        }
-    });
-
-    function loadReviews() {
-        if (!checkLogin()) {
-            alert('Please login to view reviews');
-            window.location.href = 'form.html';
-            return;
-        }
-        
-        const reviewsContainer = document.getElementById('reviews-container');
-        const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
-        
-        // Clear existing reviews
-        reviewsContainer.innerHTML = '';
-        
-        // If no reviews, show default message
-        if (reviews.length === 0) {
-            reviewsContainer.innerHTML = `
-                <div class="review-card" style="width: 100%; text-align: center;">
-                    <h3>No reviews yet</h3>
-                    <div class="starRating">Be the first to review!</div>
-                    <p>Share your experience with us and help others make informed decisions.</p>
-                </div>
-            `;
-            return;
-        }
-        
-        // Get the 3 most recent reviews
-        const recentReviews = reviews.slice(-3).reverse();
-        
-        // Display exactly 3 reviews
-        recentReviews.forEach(review => {
-            const reviewDiv = document.createElement('div');
-            reviewDiv.className = 'review-card';
-            reviewDiv.innerHTML = `
-                <h3>${review.name}</h3>
-                <div class="starRating">
-                    ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}
-                </div>
-                <p>${review.review}</p>
-                <small>${new Date(review.date).toLocaleDateString()}</small>
-            `;
-            reviewsContainer.appendChild(reviewDiv);
-        });
-
-        // If we have less than 3 reviews, add empty cards to maintain layout
-        while (reviewsContainer.children.length < 3) {
-            const emptyCard = document.createElement('div');
-            emptyCard.className = 'review-card';
-            emptyCard.style.opacity = '0.5';
-            emptyCard.innerHTML = `
-                <h3>Waiting for review</h3>
-                <div class="starRating">☆☆☆☆☆</div>
-                <p>Be the next to share your experience!</p>
-            `;
-            reviewsContainer.appendChild(emptyCard);
-        }
-    }
-
-    // Add event listener for storage changes
-    window.addEventListener('storage', function(e) {
-        if (e.key === 'user' || e.key === 'token') {
-            displayUsername();
-        }
-    });
-
-    // Check login status periodically
-    setInterval(function() {
-        displayUsername();
-    }, 1000);
-</script>
-
-<!-- Diet Calculator Modal -->
-<div id="dietCalcModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
-  <div style="background:#fff; color:#222; border-radius:12px; padding:32px 24px; max-width:350px; width:90%; position:relative;">
-    <button id="closeDietCalc" style="position:absolute; top:10px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#888;">&times;</button>
-    <h2 style="margin-top:0;">Diet Calculator</h2>
-    <label>Age: <input type="number" id="diet-age" min="10" max="100" style="width:60px;"></label><br><br>
-    <label>Gender:
-      <select id="diet-gender">
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-      </select>
-    </label><br><br>
-    <label>Weight (kg): <input type="number" id="diet-weight" min="20" max="250" style="width:60px;"></label><br><br>
-    <label>Height (cm): <input type="number" id="diet-height" min="100" max="250" style="width:60px;"></label><br><br>
-    <label>Activity:
-      <select id="diet-activity">
-        <option value="1.2">Sedentary</option>
-        <option value="1.375">Lightly active</option>
-        <option value="1.55">Moderately active</option>
-        <option value="1.725">Very active</option>
-        <option value="1.9">Extra active</option>
-      </select>
-    </label><br><br>
-    <button id="calcDietBtn" style="background:#45ffcc; color:#222; font-weight:bold; border:none; border-radius:6px; padding:8px 18px; cursor:pointer;">Calculate</button>
-    <div id="dietCalcResult" style="margin-top:18px;"></div>
   </div>
-</div>
-<script>
-const dietCard = document.getElementById('diet-chart-card');
-dietCard.onclick = function(e) {
-  document.getElementById('dietCalcModal').style.display = 'flex';
-};
-document.getElementById('closeDietCalc').onclick = function() {
-  document.getElementById('dietCalcModal').style.display = 'none';
-  document.getElementById('dietCalcResult').innerHTML = '';
-};
-document.getElementById('calcDietBtn').onclick = function() {
-  const age = parseInt(document.getElementById('diet-age').value);
-  const gender = document.getElementById('diet-gender').value;
-  const weight = parseFloat(document.getElementById('diet-weight').value);
-  const height = parseFloat(document.getElementById('diet-height').value);
-  const activity = parseFloat(document.getElementById('diet-activity').value);
-  if (!age || !weight || !height) {
-    document.getElementById('dietCalcResult').innerHTML = '<span style="color:red;">Please fill all fields.</span>';
-    return;
-  }
-  let bmr;
-  if (gender === 'male') {
-    bmr = 10 * weight + 6.25 * height - 5 * age + 5;
-  } else {
-    bmr = 10 * weight + 6.25 * height - 5 * age - 161;
-  }
-  const calories = Math.round(bmr * activity);
-  const protein = Math.round(weight * 1.8);
-  const fat = Math.round((calories * 0.25) / 9);
-  const carbs = Math.round((calories - (protein * 4 + fat * 9)) / 4);
-  document.getElementById('dietCalcResult').innerHTML =
-    `<b>Daily Calories:</b> ${calories} kcal<br>` +
-    `<b>Protein:</b> ${protein}g<br>` +
-    `<b>Fat:</b> ${fat}g<br>` +
-    `<b>Carbs:</b> ${carbs}g`;
-};
-</script>
 
+  <!-- Google Maps Location Modal -->
+  <div id="mapsModal" class="ef-modal-backdrop">
+    <div class="ef-modal">
+      <button id="closeMapsModal" class="ef-modal-close">&times;</button>
+      <h2 id="mapsModalTitle">Find Nearby Centers</h2>
+      <p class="page-subtitle" style="margin-bottom:1rem;">Enter your city or neighborhood to open Google Maps results.</p>
+      <form id="mapsSearchForm">
+        <div class="form-group">
+          <label class="form-label" for="mapsLocationInput">Location</label>
+          <input type="text" id="mapsLocationInput" class="input" placeholder="e.g., Pune, Maharashtra" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Search on Google Maps</button>
+      </form>
+    </div>
+  </div>
 
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, formatINR, showToast } = window.EliteAPI;
+    let activeMapsQuery = 'gyms';
+
+    function openMapsModal(query) {
+      activeMapsQuery = query;
+      document.getElementById('mapsModalTitle').textContent = `Find Nearby ${query.replace(/\b\w/g, (c) => c.toUpperCase())}`;
+      document.getElementById('mapsModal').classList.add('open');
+      document.getElementById('mapsLocationInput').focus();
+    }
+
+    document.getElementById('closeMapsModal').addEventListener('click', () => {
+      document.getElementById('mapsModal').classList.remove('open');
+    });
+
+    document.getElementById('mapsSearchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const loc = document.getElementById('mapsLocationInput').value.trim();
+      if (!loc) return;
+      const url = `https://www.google.com/maps/search/${encodeURIComponent(activeMapsQuery)}+in+${encodeURIComponent(loc)}`;
+      window.open(url, '_blank', 'noopener');
+      document.getElementById('mapsModal').classList.remove('open');
+    });
+
+    // Quick Mifflin-St Jeor Calculator Modal
+    document.getElementById('diet-chart-card').addEventListener('click', () => {
+      document.getElementById('dietCalcModal').classList.add('open');
+    });
+    document.getElementById('closeDietCalc').addEventListener('click', () => {
+      document.getElementById('dietCalcModal').classList.remove('open');
+    });
+    document.getElementById('calcDietBtn').addEventListener('click', async () => {
+      const age = parseInt(document.getElementById('diet-age').value, 10);
+      const gender = document.getElementById('diet-gender').value;
+      const weightKg = parseFloat(document.getElementById('diet-weight').value);
+      const heightCm = parseFloat(document.getElementById('diet-height').value);
+      const activityLevel = parseFloat(document.getElementById('diet-activity').value);
+      const box = document.getElementById('dietCalcResult');
+      if (!age || !weightKg || !heightCm) {
+        box.innerHTML = '<div class="pill pill-danger">Please fill all fields.</div>';
+        return;
+      }
+      try {
+        const res = await apiFetch('/nutrition/calculate', {
+          method: 'POST',
+          body: { age, gender, weightKg, heightCm, activityLevel, goal: 'general_fitness', dietaryPreference: 'balanced' },
+        });
+        const m = res.macros;
+        box.innerHTML = `
+          <div class="card" style="padding:1rem; border-color:var(--accent-border);">
+            <div><strong>BMR:</strong> ${m.bmr} kcal/day &nbsp;|&nbsp; <strong>TDEE:</strong> ${m.tdee} kcal/day</div>
+            <div style="margin-top:0.4rem;"><strong>Daily Target:</strong> <span style="color:var(--accent); font-weight:700;">${m.targetCalories} kcal</span></div>
+            <div style="margin-top:0.4rem; color:var(--text-secondary);">Protein: <strong>${m.proteinG}g</strong> · Carbs: <strong>${m.carbsG}g</strong> · Fat: <strong>${m.fatG}g</strong></div>
+          </div>
+          <p class="disclaimer-box" style="margin-top:0.75rem;">${escapeHtml(res.disclaimer)}</p>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="pill pill-danger">${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    // AI Natural-Language Smart Search
+    async function runSmartSearch(query) {
+      const panel = document.getElementById('smart-search-results');
+      if (!query.trim()) {
+        panel.classList.remove('open');
+        return;
+      }
+      panel.classList.add('open');
+      panel.innerHTML = '<p class="page-subtitle">Analyzing query across exercises, store inventory &amp; memberships...</p>';
+
+      try {
+        const data = await apiFetch(`/search?q=${encodeURIComponent(query)}`);
+        const { exercises = [], products = [], membershipPlans = [] } = data.results || {};
+        const tags = (data.intent?.tags || []).map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join(' ');
+
+        let html = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+          <strong>Smart Search Results</strong>
+          <div>${tags || '<span class="pill pill-muted">General Discovery</span>'}</div>
+        </div>`;
+
+        if (exercises.length) {
+          html += `<div style="margin-bottom:0.9rem;">
+            <div class="form-label">Exercises (${exercises.length})</div>
+            <div class="grid grid-2">
+              ${exercises.slice(0, 4).map((e) => `
+                <a href="/exercise.html?muscle=${encodeURIComponent(e.muscle_group)}" class="card" style="padding:0.75rem;">
+                  <strong style="color:var(--accent);">${escapeHtml(e.name)}</strong>
+                  <div class="page-subtitle" style="font-size:0.82rem;">${escapeHtml(e.muscle_group)} · ${escapeHtml(e.equipment)} · ${escapeHtml(e.difficulty)}</div>
+                </a>
+              `).join('')}
+            </div>
+          </div>`;
+        }
+
+        if (products.length) {
+          html += `<div style="margin-bottom:0.9rem;">
+            <div class="form-label">Store Products (${products.length})</div>
+            <div class="grid grid-2">
+              ${products.slice(0, 4).map((p) => `
+                <a href="/store.html?search=${encodeURIComponent(p.name)}" class="card" style="padding:0.75rem;">
+                  <strong style="color:var(--accent);">${escapeHtml(p.name)}</strong>
+                  <div class="page-subtitle" style="font-size:0.82rem;">${formatINR(p.price)} · ${p.quantity > 0 ? `${p.quantity} in stock` : 'Out of stock'}</div>
+                </a>
+              `).join('')}
+            </div>
+          </div>`;
+        }
+
+        if (membershipPlans.length) {
+          html += `<div style="margin-bottom:0.75rem;">
+            <div class="form-label">Membership Options (${membershipPlans.length})</div>
+            <div class="grid grid-3">
+              ${membershipPlans.map((pl) => `
+                <a href="/memberships.html" class="card" style="padding:0.75rem;">
+                  <strong style="color:var(--accent);">${escapeHtml(pl.name)}</strong>
+                  <div class="page-subtitle" style="font-size:0.82rem;">${formatINR(pl.price_monthly)}/mo</div>
+                </a>
+              `).join('')}
+            </div>
+          </div>`;
+        }
+
+        if (data.intent?.suggestedWorkoutPreset) {
+          html += `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-top:1px solid var(--border-subtle); padding-top:0.75rem;">
+            <span class="page-subtitle" style="font-size:0.86rem;">Want a full tailored routine based on this query?</span>
+            <a href="/workouts.html" class="btn btn-primary btn-sm">Generate Custom Workout Plan</a>
+          </div>`;
+        }
+
+        if (!exercises.length && !products.length && !membershipPlans.length) {
+          html += `<p class="page-subtitle">No direct matches found. Try asking the <a href="/ai-coach.html">AI Personal Coach</a>!</p>`;
+        }
+
+        panel.innerHTML = html;
+      } catch (err) {
+        panel.innerHTML = `<div class="pill pill-danger">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('smart-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSmartSearch(document.getElementById('smart-search-input').value);
+    });
+    document.querySelectorAll('.quick-q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-q');
+        document.getElementById('smart-search-input').value = q;
+        runSmartSearch(q);
+      });
+    });
+
+    // Load Membership Plans
+    async function loadMembershipPlans() {
+      const container = document.getElementById('home-plans-grid');
+      try {
+        const res = await apiFetch('/memberships/plans');
+        const plans = res.plans || [];
+        container.innerHTML = plans.map((p) => `
+          <div class="card plan-card ${p.tier === 'elite' ? 'card-glow' : ''}">
+            <div>
+              <span class="pill">${escapeHtml(p.tier.toUpperCase())}</span>
+              <h3 style="margin-top:0.65rem;">${escapeHtml(p.name)}</h3>
+              <div class="plan-price">${formatINR(p.price_monthly)}<span style="font-size:0.9rem; color:var(--text-secondary);">/mo</span></div>
+              <p class="page-subtitle" style="margin-bottom:0.8rem;">${escapeHtml(p.description)}</p>
+              <ul class="plan-features">
+                ${(p.features || []).map((f) => `<li>✓ ${escapeHtml(f)}</li>`).join('')}
+              </ul>
+            </div>
+            <a href="/memberships.html?plan=${encodeURIComponent(p.slug)}" class="btn ${p.tier === 'elite' ? 'btn-primary' : 'btn-outline'}">Choose ${escapeHtml(p.name)}</a>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="card"><p class="page-subtitle">Unable to load plans: ${escapeHtml(err.message)}</p></div>`;
+      }
+    }
+
+    // Load Reviews from MySQL (with fallback display if empty)
+    async function loadReviews() {
+      const container = document.getElementById('reviews-container');
+      try {
+        const res = await apiFetch('/reviews');
+        const reviews = res.reviews || [];
+        if (reviews.length === 0) {
+          container.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align:center;">
+              <h3>No Reviews Yet</h3>
+              <p class="page-subtitle">Be the first member to share your EliteFitness experience!</p>
+              <a href="/review.html" class="btn btn-primary btn-sm" style="margin-top:0.75rem;">Write a Review</a>
+            </div>
+          `;
+          return;
+        }
+        container.innerHTML = reviews.slice(0, 6).map((r) => `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--accent);">${escapeHtml(r.author_name)}</strong>
+              <span style="color:#fbbf24;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+            </div>
+            <p style="margin:0.65rem 0;">${escapeHtml(r.comment)}</p>
+            <small class="page-subtitle">${new Date(r.created_at).toLocaleDateString('en-IN')}</small>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="card"><p class="page-subtitle">Could not load reviews: ${escapeHtml(err.message)}</p></div>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadMembershipPlans();
+      loadReviews();
+    });
+  </script>
 </body>
 </html>

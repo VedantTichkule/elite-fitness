@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memberships — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Intelligent <span>Gym Memberships</span></h1>
+        <p class="page-subtitle">Cross-service subscription flow: Auth Service (:5001) initiates payment via Store/Pay Gateway (:5002).</p>
+      </div>
+    </div>
+
+    <div id="active-membership-banner" class="card card-glow" style="margin-bottom:1.5rem; display:none;"></div>
+
+    <div id="plans-grid" class="grid grid-3">
+      <div class="card"><p class="page-subtitle">Loading plans...</p></div>
+    </div>
+  </main>
+
+  <!-- Membership Payment Modal -->
+  <div id="memPayModal" class="ef-modal-backdrop">
+    <div class="ef-modal">
+      <button id="closeMemPay" class="ef-modal-close">&times;</button>
+      <h2 id="mp-title">Complete Membership Payment</h2>
+      <p id="mp-desc" class="page-subtitle"></p>
+      <div class="form-group" style="margin-top:1rem;">
+        <label class="form-label">Payment Method</label>
+        <select id="mp-gateway" class="select">
+          <option value="sandbox_upi">UPI (VPA)</option>
+          <option value="sandbox_qr">QR Scan</option>
+          <option value="sandbox_card">Card (Test)</option>
+        </select>
+      </div>
+      <div id="mp-upi-wrap" class="form-group">
+        <label class="form-label">UPI ID</label>
+        <input type="text" id="mp-upi" class="input" value="member@okaxis">
+      </div>
+      <button id="mp-confirm-btn" class="btn btn-primary" style="width:100%;">Pay &amp; Activate Membership</button>
+    </div>
+  </div>
+
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, formatINR, syncSession, showToast } = window.EliteAPI;
+    let selectedPlan = null;
+
+    async function loadMemberships() {
+      const sess = await syncSession();
+      const banner = document.getElementById('active-membership-banner');
+      if (sess.loggedIn && sess.membership && sess.membership.status === 'active') {
+        banner.style.display = 'flex';
+        banner.style.justifyContent = 'space-between';
+        banner.style.alignItems = 'center';
+        banner.style.flexWrap = 'wrap';
+        banner.style.gap = '1rem';
+        banner.innerHTML = `
+          <div>
+            <span class="pill">Active Membership</span>
+            <h3 style="margin:0.4rem 0 0.2rem;">${escapeHtml(sess.membership.plan_name)}</h3>
+            <p class="page-subtitle" style="margin:0;">Valid until ${new Date(sess.membership.end_date).toLocaleDateString('en-IN')} · Ref: <code>${escapeHtml(sess.membership.payment_reference || '')}</code></p>
+          </div>
+          <button id="cancel-mem-btn" class="btn btn-danger btn-sm">Cancel Auto-Renew</button>
+        `;
+        document.getElementById('cancel-mem-btn').addEventListener('click', async () => {
+          await apiFetch('/memberships/cancel', { method: 'POST' });
+          showToast('Membership cancelled');
+          loadMemberships();
+        });
+      } else {
+        banner.style.display = 'none';
+      }
+
+      const res = await apiFetch('/memberships/plans');
+      const grid = document.getElementById('plans-grid');
+      grid.innerHTML = (res.plans || []).map((p) => `
+        <div class="card ${p.tier === 'elite' ? 'card-glow' : ''}" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="pill">${escapeHtml(p.tier.toUpperCase())}</span>
+            <h2 style="margin:0.65rem 0 0.2rem;">${escapeHtml(p.name)}</h2>
+            <div style="font-size:2rem; font-weight:700; color:var(--accent); margin-bottom:0.5rem;">${formatINR(p.price_monthly)}<span style="font-size:0.9rem; color:var(--text-secondary);"> / 30 days</span></div>
+            <p class="page-subtitle">${escapeHtml(p.description)}</p>
+            <ul style="list-style:none; padding:0; margin:1rem 0; color:var(--text-secondary); font-size:0.9rem;">
+              ${(p.features || []).map((f) => `<li style="padding:0.3rem 0;">✓ ${escapeHtml(f)}</li>`).join('')}
+            </ul>
+          </div>
+          <button class="btn ${p.tier === 'elite' ? 'btn-primary' : 'btn-outline'}" onclick='startPlanCheckout(${JSON.stringify(p)})'>
+            Subscribe to ${escapeHtml(p.name)}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function startPlanCheckout(plan) {
+      const sess = await syncSession();
+      if (!sess.loggedIn) {
+        window.location.href = '/login.html?next=/memberships.html';
+        return;
+      }
+      selectedPlan = plan;
+      document.getElementById('mp-title').textContent = `Subscribe: ${plan.name}`;
+      document.getElementById('mp-desc').textContent = `Amount: ${formatINR(plan.price_monthly)} for ${plan.duration_days} days.`;
+      document.getElementById('memPayModal').classList.add('open');
+    }
+
+    document.getElementById('mp-gateway').addEventListener('change', (e) => {
+      document.getElementById('mp-upi-wrap').style.display = e.target.value === 'sandbox_upi' ? 'block' : 'none';
+    });
+
+    document.getElementById('closeMemPay').addEventListener('click', () => {
+      document.getElementById('memPayModal').classList.remove('open');
+    });
+
+    document.getElementById('mp-confirm-btn').addEventListener('click', async () => {
+      if (!selectedPlan) return;
+      const btn = document.getElementById('mp-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Processing Payment...';
+      try {
+        const gw = document.getElementById('mp-gateway').value;
+        const checkoutRes = await apiFetch('/memberships/checkout', {
+          method: 'POST',
+          body: { planId: selectedPlan.id, gateway: gw },
+        });
+        const payment = checkoutRes.data.payment;
+
+        await apiFetch('/payments/confirm', {
+          method: 'POST',
+          body: {
+            paymentIntentId: payment.paymentIntentId,
+            clientSecret: payment.clientSecret,
+            paymentProof: gw === 'sandbox_upi'
+              ? { upiId: document.getElementById('mp-upi').value.trim() }
+              : gw === 'sandbox_card'
+              ? { cardLast4: '4242' }
+              : { qrConfirmed: true },
+          },
+        });
+
+        document.getElementById('memPayModal').classList.remove('open');
+        showToast(`${selectedPlan.name} activated!`);
+        loadMemberships();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Pay & Activate Membership';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadMemberships);
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Personal Fitness Coach — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .coach-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.25rem;
+      min-height: 68vh;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 68vh;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .msg-bubble {
+      max-width: 82%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #061310;
+      font-weight: 500;
+    }
+    .msg-assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+    }
+    @media (max-width: 880px) {
+      .coach-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>AI Personal <span>Fitness Coach</span></h1>
+        <p class="page-subtitle">Remembers your profile, active workout plan, progress logs &amp; live store inventory.</p>
+      </div>
+      <span id="ai-provider-badge" class="pill">Checking AI Engine...</span>
+    </div>
+
+    <div id="coach-auth-gate" class="card" style="display:none; text-align:center;">
+      <h3>Sign in to chat with your AI Coach</h3>
+      <p class="page-subtitle">Conversations are saved persistently to your account.</p>
+      <a href="/login.html?next=/ai-coach.html" class="btn btn-primary" style="margin-top:0.75rem;">Login Now</a>
+    </div>
+
+    <div id="coach-ui" class="coach-layout" style="display:none;">
+      <aside class="card">
+        <button id="new-chat-btn" class="btn btn-primary btn-sm" style="width:100%; margin-bottom:0.85rem;">+ New Conversation</button>
+        <div class="form-label">Recent Sessions</div>
+        <div id="conv-list" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
+      </aside>
+
+      <section class="card card-glow chat-box" style="padding:0;">
+        <div id="chat-messages" class="chat-messages">
+          <div class="msg-bubble msg-assistant">
+            Hi! I'm your EliteFitness AI Coach. Ask me for workout splits, exercise form tips, Mifflin-St Jeor calorie guidance, or supplement recommendations from our live store.
+          </div>
+        </div>
+        <div style="padding:0.75rem; border-top:1px solid var(--border-subtle);">
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.6rem;">
+            <button type="button" class="pill coach-prompt" data-p="Build me a 4-day chest & back routine" style="cursor:pointer;">4-day split advice</button>
+            <button type="button" class="pill coach-prompt" data-p="What should my daily protein and calorie target be?" style="cursor:pointer;">Calorie &amp; protein target</button>
+            <button type="button" class="pill coach-prompt" data-p="Which in-stock products fit my fitness goal?" style="cursor:pointer;">Store recommendations</button>
+          </div>
+          <form id="coach-form" style="display:flex; gap:0.6rem;">
+            <input type="text" id="coach-input" class="input" placeholder="Ask your AI Fitness Coach anything..." required>
+            <button type="submit" id="coach-send-btn" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, syncSession, showToast } = window.EliteAPI;
+    let activeConvId = null;
+
+    async function initCoach() {
+      try {
+        const status = await apiFetch('/ai/status');
+        document.getElementById('ai-provider-badge').textContent = status.llmConfigured
+          ? `LLM Active: ${status.provider} (${status.model})`
+          : 'Algorithmic Fitness Engine Active';
+      } catch {
+        document.getElementById('ai-provider-badge').textContent = 'AI Status Unknown';
+      }
+
+      const sess = await syncSession();
+      if (!sess.loggedIn) {
+        document.getElementById('coach-auth-gate').style.display = 'block';
+        return;
+      }
+      document.getElementById('coach-ui').style.display = 'grid';
+      await loadConversations();
+    }
+
+    async function loadConversations() {
+      const res = await apiFetch('/ai/coach/conversations');
+      const el = document.getElementById('conv-list');
+      const list = res.conversations || [];
+      el.innerHTML = list.length
+        ? list.map((c) => `
+            <button class="btn ${c.id === activeConvId ? 'btn-primary' : 'btn-ghost'} btn-sm" style="justify-content:flex-start; text-align:left;" onclick="openConversation(${c.id})">
+              ${escapeHtml(c.title)}
+            </button>
+          `).join('')
+        : '<p class="page-subtitle" style="font-size:0.82rem;">No previous chats yet.</p>';
+    }
+
+    async function openConversation(id) {
+      activeConvId = id;
+      const res = await apiFetch(`/ai/coach/conversations/${id}`);
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = (res.messages || []).map((m) => `
+        <div class="msg-bubble ${m.role === 'user' ? 'msg-user' : 'msg-assistant'}">${escapeHtml(m.content)}</div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+      loadConversations();
+    }
+
+    document.getElementById('new-chat-btn').addEventListener('click', () => {
+      activeConvId = null;
+      document.getElementById('chat-messages').innerHTML = `
+        <div class="msg-bubble msg-assistant">Started a fresh coaching session. How can I help with your training or nutrition today?</div>
+      `;
+      loadConversations();
+    });
+
+    document.querySelectorAll('.coach-prompt').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.getElementById('coach-input').value = b.getAttribute('data-p');
+        document.getElementById('coach-form').requestSubmit();
+      });
+    });
+
+    document.getElementById('coach-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('coach-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="msg-bubble msg-user">${escapeHtml(msg)}</div>`;
+      const pendingId = `pending_${Date.now()}`;
+      box.innerHTML += `<div id="${pendingId}" class="msg-bubble msg-assistant">Thinking...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await apiFetch('/ai/coach/chat', {
+          method: 'POST',
+          body: { conversationId: activeConvId, message: msg },
+        });
+        activeConvId = res.conversationId;
+        const pendingEl = document.getElementById(pendingId);
+        pendingEl.textContent = res.reply;
+        pendingEl.innerHTML += `<div style="margin-top:0.45rem; font-size:0.75rem; color:var(--text-secondary);">Mode: ${escapeHtml(res.generationMode)}</div>`;
+        box.scrollTop = box.scrollHeight;
+        loadConversations();
+      } catch (err) {
+        document.getElementById(pendingId).textContent = `Error: ${err.message}`;
+        showToast(err.message, true);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', initCoach);
+  </script>
+</body>
+</html>

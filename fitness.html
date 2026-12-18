@@ -1,48 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fitness</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitness Hub — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
-<style>
-  nav{
-       background-color: black;
-       height: 3em;
-       display: flex;
-       justify-content: center;
-       align-items: center;
-    } 
-.center{
-    border: 0px;
-    display: inline-block;
-    position: relative;
-    left: 50px;
-    padding: 15px;
-    
-}
-.center a{
-    text-decoration: none;
-    margin: 0 25px;
-    font-size: 20px;
-    color: rgb(95, 11, 11);
-    font-weight: bold;
-    transition: color 0.3s ease-in-out;
-}
-
-</style>
 <body>
-    <nav>
-        <div class="center">
-            <a href="#">Elite</a>
-            <a href="#">PRO</a>
-            <a href="#">Home</a>
-            <a href="#">Transform</a>
-            <a href="#">Bootcamp</a>
-            <a href="#">Luxary Gyms</a>
-        </div>
-    </nav>
-
-    
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>EliteFitness <span>Training Hub</span></h1>
+        <p class="page-subtitle">Explore workouts, nutrition, memberships, and nearby centers.</p>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <a href="/workouts.html" class="card card-interactive card-glow"><h3>AI Workout Generator</h3><p class="page-subtitle">Custom splits tailored to your gear &amp; schedule.</p></a>
+      <a href="/nutrition.html" class="card card-interactive"><h3>AI Nutrition Planner</h3><p class="page-subtitle">Mifflin-St Jeor macros &amp; meal plans.</p></a>
+      <a href="/exercise.html" class="card card-interactive"><h3>Exercise Videos</h3><p class="page-subtitle">Form guides for every muscle group.</p></a>
+      <a href="/schedule.html" class="card card-interactive"><h3>Gym Schedules</h3><p class="page-subtitle">1-hour &amp; 2-hour workout splits.</p></a>
+      <a href="/precautions.html" class="card card-interactive"><h3>Safety Precautions</h3><p class="page-subtitle">Gym etiquette &amp; injury prevention.</p></a>
+      <a href="/memberships.html" class="card card-interactive"><h3>Memberships</h3><p class="page-subtitle">Basic, Pro &amp; Elite AI passes.</p></a>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
 </body>
 </html>

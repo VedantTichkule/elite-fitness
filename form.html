@@ -1,153 +1,88 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registration Form</title>
-    <style>
-       
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #2c2c2c; 
-        }
-
-        .container {
-            background-color: rgb(83, 72, 72);
-            border-radius: 20px;
-            padding: 30px;
-            width: 350px;
-            text-align: center;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-        }
-
-        h2 {
-            color: white;
-            margin-bottom: 15px;
-        }
-
-        .input-box {
-            margin-bottom: 15px;
-        }
-
-        .input-box input {
-            width: 100%;
-            padding: 10px;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 10px;
-            background-color: #d00000;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 18px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-
-        .btn:hover {
-            background-color: #a00000;
-        }
-
-        .login-link {
-            margin-top: 10px;
-            color: white;
-            font-size: 14px;
-        }
-
-        .login-link a {
-            color: lightblue;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .login-link a:hover {
-            text-decoration: underline;
-        }
-
-
-
-
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <div class="container">
-        <h2>Register</h2>
-        <form id="RegisterForm" >
-            <div class="input-box">
-                <input type="text" name="username" id="username" placeholder="Full Name" required>
-            </div>
-            <div class="input-box">
-                <input type="email"  name="email" placeholder="Email" required>
-            </div>
-            <div class="input-box">
-                <input type="password" name="password" id="password" placeholder="Password" required>
-            </div>
-            <div class="input-box">
-                <input type="password" name="confirm_password"  id="confirm_password" placeholder="Confirm Password" required>
-            </div>
-            
-            <button type="submit" class="btn" onclick="window.location.href='registered.html'">Register</button>
-           
-        </form>
-        <div class="login-link">
-            Already have an account? <a href="login.html">Login</a>
-        </div>
-        
-    </div>
-    <script>
-        document.getElementById("RegisterForm").addEventListener("submit", async function(event) {
-            event.preventDefault(); // Prevent default form submission
-        
-            // Collect form data
-            const formData = {
-                username: document.getElementById("username").value,
-                email: document.querySelector("input[name='email']").value,
-                password: document.getElementById("password").value
-            };
-        
-            try {
-                // Send data to backend
-                const response = await fetch("http://localhost:5001/register", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(formData)
-                });
-        
-                const data = await response.json();
-        
-                if (response.ok) {
-                    alert(data.message); // Show success message
-                    window.location.href = "registered.html"; // Redirect to registered.html
-                } else {
-                    alert("Error: " + data.error); // Show error message
-                }
-            } catch (error) {
-                console.error("Error:", error);
-                alert("Failed to register. Please try again.");
-            }
-        });
-        </script>
-        
+  <div id="ef-header"></div>
+  <main class="page-shell" style="display:flex; justify-content:center; align-items:center; min-height:76vh;">
+    <div class="card card-glow" style="max-width: 450px; width:100%;">
+      <span class="pill" style="margin-bottom:0.75rem;">Join EliteFitness</span>
+      <h1 style="font-size:1.75rem; margin-bottom:0.35rem;">Create Your Account</h1>
+      <p class="page-subtitle" style="margin-bottom:1.25rem;">Unlock AI Workout Engineering, Nutrition Planning &amp; Smart Store.</p>
 
+      <div id="reg-error" class="pill pill-danger" style="display:none; width:100%; margin-bottom:1rem; padding:0.65rem;"></div>
+
+      <form id="RegisterForm">
+        <div class="form-group">
+          <label class="form-label" for="username">Full Name</label>
+          <input type="text" name="username" id="username" class="input" placeholder="Your full name" minlength="2" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" name="email" id="email" class="input" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password (min 6 chars)</label>
+          <input type="password" name="password" id="password" class="input" placeholder="Create password" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input type="password" name="confirm_password" id="confirm_password" class="input" placeholder="Repeat password" minlength="6" required>
+        </div>
+        <button type="submit" id="reg-submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p class="page-subtitle" style="margin-top:1.15rem; text-align:center;">
+        Already have an account? <a href="/login.html">Sign In</a>
+      </p>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, setSession } = window.EliteAPI;
+
+    document.getElementById('RegisterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('reg-error');
+      const btn = document.getElementById('reg-submit');
+      errEl.style.display = 'none';
+
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm_password = document.getElementById('confirm_password').value;
+
+      if (password !== confirm_password) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const data = await apiFetch('/auth/register', {
+          method: 'POST',
+          body: { username, email, password, confirm_password },
+        });
+        setSession({ token: data.token, user: data.user });
+        window.location.href = '/registered.html';
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+  </script>
 </body>
 </html>

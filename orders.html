@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — EliteFitness</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="ef-header"></div>
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Order <span>History</span></h1>
+        <p class="page-subtitle">Verified purchases and payment statuses from Store Service (:5002).</p>
+      </div>
+      <a href="/store.html" class="btn btn-primary btn-sm">Shop Store</a>
+    </div>
+    <div id="orders-list" class="grid">
+      <div class="card"><p class="page-subtitle">Loading your orders...</p></div>
+    </div>
+  </main>
+  <div id="ef-footer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/userAvatar.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const { apiFetch, escapeHtml, formatINR } = window.EliteAPI;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('orders-list');
+      try {
+        const res = await apiFetch('/orders/me');
+        const orders = res.orders || [];
+        if (!orders.length) {
+          container.innerHTML = '<div class="card"><p class="page-subtitle">No orders found for your account yet. <a href="/store.html">Visit Store</a></p></div>';
+          return;
+        }
+        container.innerHTML = orders.map((o) => `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+              <div>
+                <strong>Order #${o.id}</strong>
+                <span class="page-subtitle" style="margin-left:0.6rem;">${new Date(o.created_at).toLocaleString('en-IN')}</span>
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <span class="pill ${o.payment_status === 'paid' ? '' : 'pill-warn'}">${escapeHtml(o.payment_status)}</span>
+                <span class="pill pill-muted">${escapeHtml(o.payment_method || 'manual')}</span>
+              </div>
+            </div>
+            <div class="page-subtitle" style="font-size:0.86rem; margin-bottom:0.65rem;">
+              Deliver to: ${escapeHtml(o.address)} · Ref: <code>${escapeHtml(o.transaction_id)}</code>
+            </div>
+            <div style="border-top:1px solid var(--border-subtle); padding-top:0.55rem;">
+              ${(o.items || []).map((i) => `
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem; padding:0.2rem 0;">
+                  <span>${escapeHtml(i.product_name)} × ${i.quantity}</span>
+                  <span>${formatINR(i.price * i.quantity)}</span>
+                </div>
+              `).join('')}
+              <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--accent); margin-top:0.5rem;">
+                <span>Total</span>
+                <span>${formatINR(o.total_price)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        if (err.status === 401) {
+          container.innerHTML = '<div class="card"><p class="page-subtitle">Please <a href="/login.html?next=/orders.html">log in</a> to view your orders.</p></div>';
+        } else {
+          container.innerHTML = `<div class="card"><p class="page-subtitle">${escapeHtml(err.message)}</p></div>`;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
